@@ -1,0 +1,4 @@
+Fotos dos produtos: 15.jpg a 28.jpg (pele, batom e esmaltes).
+Para adicionar foto aos demais produtos, salve aqui como NUMERO.jpg (1.jpg, 2.jpg ... 14.jpg).
+Quando a foto existe, ela aparece no lugar do icone. Sem foto, o icone colorido continua.
+Sugestao: fotos quadradas, 600x600 px, ate 100 KB.
