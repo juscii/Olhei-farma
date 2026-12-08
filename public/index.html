@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#103D82"><link rel="icon" href="logos/farma-ia-icone.svg">
+<title>FARMA+ | Encontre. Compare. Economize.</title>
+<style>
+:root{--navy:#103D82;--blue:#1683D5;--green:#16A34A;--bg:#fff;--soft:#F3F7FC;--text:#12263F;--muted:#5B6B80;--line:#E3EAF3;--warn:#B45309;--warnbg:#FEF3C7;--bad:#991B1B;--badbg:#FDE2E2;--ok:#0F6B30;--okbg:#DDF4E5;--bar:60px}
+*{box-sizing:border-box}html{scroll-padding-top:130px}
+body{margin:0;background:#fff;color:var(--text);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:calc(var(--bar) + env(safe-area-inset-bottom,0px) + 16px)}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.strip{background:var(--navy);color:#fff;text-align:center;font-size:12px;padding:6px 10px;padding-top:calc(6px + env(safe-area-inset-top,0px))}
+header{position:sticky;top:0;z-index:10;background:#fff;border-bottom:1px solid var(--line);padding:10px 14px}
+.row{display:flex;align-items:center;gap:10px}.sp{justify-content:space-between}.grow{flex:1;min-width:0}
+header img{height:34px;display:block}
+.ib{position:relative;background:var(--soft);border:0;border-radius:12px;width:42px;height:42px;display:grid;place-items:center;font-size:20px}
+.bd{position:absolute;top:-4px;right:-4px;background:var(--green);color:#fff;border-radius:99px;font-size:11px;min-width:18px;height:18px;display:grid;place-items:center;font-weight:700}
+.search{display:flex;margin-top:10px;border:2px solid var(--blue);border-radius:12px;overflow:hidden}
+.search input{flex:1;min-width:0;border:0;outline:0;padding:10px 12px;background:#fff}
+.btn{border:0;border-radius:10px;padding:10px 14px;font-weight:650;background:var(--blue);color:#fff}
+.btn.g{background:var(--green)}.btn.o{background:#fff;color:var(--blue);border:1.5px solid var(--blue)}.btn.sm{padding:7px 11px;font-size:13px}.btn.f{width:100%}.btn[disabled]{opacity:.45;cursor:not-allowed}
+.search .btn{border-radius:0}
+main{max-width:900px;margin:auto;padding:12px 14px}.pg{display:none}.pg.on{display:block}
+h2{font-size:19px;margin:22px 0 10px}h3{margin:0;font-size:15px}.muted{color:var(--muted);font-size:13px}
+.rail{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -14px;padding:2px 14px 10px;scrollbar-width:none}.rail::-webkit-scrollbar{display:none}
+.ban{flex:none;width:92%;max-width:560px;height:150px;border-radius:16px;scroll-snap-align:start;color:#fff;padding:18px;display:flex;flex-direction:column;justify-content:center;gap:4px}
+.ban b{font-size:24px;line-height:1.1}.ban button{align-self:flex-start;margin-top:8px;background:#fff;color:var(--navy);border:0;border-radius:99px;padding:7px 14px;font-weight:700}
+.ct{flex:none;width:84px;border:0;background:none;text-align:center;font-size:12px;font-weight:600;scroll-snap-align:start}
+.ct i{display:grid;place-items:center;width:62px;height:62px;margin:0 auto 6px;border-radius:50%;box-shadow:0 4px 10px rgba(16,61,130,.2);font-style:normal;transition:transform .15s}.ct i svg{width:30px;height:30px}.ct:hover i{transform:translateY(-2px)}
+.pc{flex:none;width:168px;scroll-snap-align:start;border:1px solid var(--line);border-radius:14px;padding:10px;background:#fff;display:flex;flex-direction:column;gap:4px}
+.pi{border:1px solid var(--line);height:82px;border-radius:12px;background:var(--soft);display:grid;place-items:center;position:relative;overflow:hidden}.pi svg{width:46%;max-width:84px;filter:drop-shadow(0 2px 4px rgba(0,0,0,.2))}.pc .pi{height:auto;aspect-ratio:1}.pi img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#fff}
+.pn{font-size:13px;font-weight:650;line-height:1.25;min-height:34px;cursor:pointer}
+.price{font-weight:800;font-size:17px;color:var(--navy)}
+.hot{background:#E11D48;color:#fff;font-size:10px;font-weight:800;border-radius:6px;padding:1px 6px;width:max-content}
+.pr{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}.pr .pi{flex:none;width:72px;height:72px}
+.tag{display:inline-block;padding:2px 9px;border-radius:99px;font-size:11px;font-weight:700;background:var(--okbg);color:var(--ok)}.tag.d{background:var(--warnbg);color:var(--warn)}.tag.x{background:var(--badbg);color:var(--bad)}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}.soft{background:var(--soft);border:0}
+.chips{display:flex;gap:8px;overflow-x:auto;margin:0 -14px;padding:2px 14px 8px;scrollbar-width:none}.chip{flex:none;border:1px solid var(--line);background:#fff;border-radius:99px;padding:7px 13px;font-size:13px;font-weight:600}.chip[aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
+.offer{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--line)}.offer:last-child{border:0}
+.fld{display:block;margin-top:12px;font-size:13px;font-weight:650}.fld .in{display:block;width:100%;margin-top:5px;font-weight:400;font-size:16px}.req{color:#DC2626}.in.bad{border-color:#DC2626;background:#FEF2F2}
+.fg{color:var(--ok);font-size:12px;font-weight:700}
+.opt{border:1.5px solid #0D9488;background:#F2FBF9;border-radius:10px;padding:11px 12px}.ckl{font-weight:700;margin:12px 0 6px}
+.ckr{display:flex;justify-content:space-between;gap:10px;padding:4px 0;color:var(--muted);font-size:14px}.ckr.tot{color:var(--text);border-top:1px solid var(--line);margin-top:6px;padding-top:10px;font-size:15px}
+.cprow{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line)}
+.notice.ok{background:var(--okbg);color:var(--ok);display:flex;justify-content:space-between;align-items:center;gap:8px}.notice.wn{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.chk{flex:none;width:26px;height:26px;border-radius:50%;background:#EA580C;color:#fff;display:grid;place-items:center;font-weight:800}
+.ckbar{position:fixed;left:0;right:0;bottom:calc(var(--bar) + env(safe-area-inset-bottom,0px));background:#fff;border-top:1px solid var(--line);z-index:19;box-shadow:0 -4px 12px rgba(0,0,0,.06)}.ckbar>div{max-width:900px;margin:auto;padding:8px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.fp{border:0;border-radius:10px;padding:13px 18px;font-weight:800;color:#fff;background:linear-gradient(135deg,#FFA726,#FF5A00);box-shadow:0 4px 14px rgba(255,106,0,.35)}
+body.ck{padding-bottom:calc(var(--bar) + env(safe-area-inset-bottom,0px) + 96px)}body.ck .toast{bottom:calc(var(--bar) + env(safe-area-inset-bottom,0px) + 84px)}
+.pin{height:1.15em;width:auto;vertical-align:-.2em}nav button i .pin.tab{height:22px;margin:0 auto}
+.ui-ico{width:22px;height:22px;display:inline-block;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav button .ui-ico{width:23px;height:23px}
+.cart-ico{width:25px;height:25px;display:inline-block;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.wallet{position:relative;overflow:hidden;border-radius:20px;padding:20px;background:linear-gradient(135deg,#102E50 0%,#1766A5 58%,#2488C7 100%);box-shadow:0 12px 28px rgba(15,65,110,.20)}
+.wallet:after{content:"";position:absolute;width:190px;height:190px;border:1px solid #ffffff22;border-radius:50%;right:-70px;top:-92px;box-shadow:0 0 0 18px #ffffff0b,0 0 0 38px #ffffff08;pointer-events:none}
+.wallet-head{display:flex;align-items:center;justify-content:space-between;gap:12px;position:relative;z-index:1}
+.wallet-bank{width:48px;height:48px;display:grid;place-items:center;border-radius:15px;background:#ffffff1c;border:1px solid #ffffff35;color:#fff;flex:none}
+.wallet-bank svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.wallet .big{position:relative;z-index:1;margin-top:7px;letter-spacing:.2px}
+.wallet .sub,.wallet button{position:relative;z-index:1}
+.wallet .sub div{background:#ffffff20;border:1px solid #ffffff18}
+.map{width:100%;height:300px;border:0;border-radius:14px;background:var(--soft)}
+.in{flex:1;min-width:0;padding:10px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.wallet{background:linear-gradient(135deg,var(--navy),var(--blue));color:#fff;border:0}.big{font-size:32px;font-weight:800}
+.sub{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.sub div{background:#ffffff22;border-radius:12px;padding:9px 11px;font-size:12px}.sub b{display:block;font-size:15px}
+.cp{border:2px dashed var(--blue);background:#F3F9FF}
+.bar{height:10px;background:var(--line);border-radius:99px;overflow:hidden;margin:8px 0}.bar i{display:block;height:100%;background:var(--green)}
+#iaForm{position:sticky;bottom:calc(var(--bar,64px) + env(safe-area-inset-bottom,0px) + 6px);background:#fff;padding:8px 0 2px;z-index:5}#iaForm .in{flex:1;min-width:0}.chat{display:flex;flex-direction:column;gap:8px;min-height:200px;overflow:visible}.bub{flex:none;min-width:0;overflow-wrap:anywhere;max-width:90%;padding:10px 12px;border-radius:14px;background:var(--soft);font-size:14px}.bub:not(.me){position:relative;padding-left:50px;min-height:42px}.bub:not(.me)::before{content:"";position:absolute;left:9px;top:9px;width:32px;height:32px;border-radius:50%;background:#fff url("logos/robo-tire-duvidas.png") center/78% no-repeat;border:1px solid var(--line);box-shadow:0 1px 4px #102b4a22}.bub.me{align-self:flex-end;background:var(--blue);color:#fff}
+.qty button{width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:#fff}
+.notice{background:var(--warnbg);color:var(--warn);border-radius:12px;padding:10px 13px;font-size:13px;margin:10px 0}
+nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom,0px);z-index:20}
+nav button{flex:1;border:0;background:none;padding:7px 2px 5px;font-size:11px;font-weight:600;color:var(--muted);min-height:var(--bar);position:relative}nav button i{display:block;font-style:normal;font-size:21px}nav button[aria-current=page]{color:var(--blue)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--bar) + env(safe-area-inset-bottom,0px) + 16px);background:var(--navy);color:#fff;padding:11px 16px;border-radius:99px;font-size:13px;z-index:30;display:none;max-width:90%}
+dialog{border:0;border-radius:14px;padding:18px;max-width:420px;width:calc(100% - 32px)}dialog::backdrop{background:#0008}
+.acts{display:flex;flex-direction:column;gap:6px;margin-top:8px;width:100%}
+.buy,.add{border-radius:10px;padding:10px 8px;font-weight:800;font-size:13px;width:100%}
+.buy{position:relative;overflow:hidden;border:0;color:#fff;letter-spacing:.2px;background:linear-gradient(135deg,#FFA726,#FF5A00);box-shadow:0 4px 14px rgba(255,106,0,.45);animation:glow 2s ease-in-out infinite;transition:transform .15s}
+.buy::after{content:"";position:absolute;top:0;left:-70%;width:45%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.65),transparent);transform:skewX(-20deg);animation:shine 2.8s infinite}
+.buy:hover{transform:translateY(-2px) scale(1.03)}.buy:active{transform:scale(.96)}
+.add{background:#fff;color:var(--navy);border:1.5px solid var(--navy);transition:background .15s,color .15s}.add:hover,.add:active{background:var(--navy);color:#fff}
+@keyframes shine{0%{left:-70%}55%,100%{left:130%}}
+@keyframes glow{0%,100%{box-shadow:0 4px 12px rgba(255,106,0,.35)}50%{box-shadow:0 4px 22px rgba(255,106,0,.8)}}
+@media(prefers-reduced-motion:reduce){.buy,.buy::after{animation:none}}
+.offer{flex-wrap:wrap}
+@media(min-width:700px){.pc{width:190px}}
+
+.ib.cta{width:auto;padding:0 14px;background:var(--green);color:#fff;font-size:13px;font-weight:700;white-space:nowrap;border-radius:99px;box-shadow:0 2px 8px rgba(22,163,74,.35)}
+.ib.cta.in{background:var(--soft);color:inherit;width:42px;padding:0;border-radius:12px;font-size:20px;box-shadow:none}
+.reg-t{font-size:22px;font-weight:800;margin:2px 0 4px}.reg-s{color:var(--muted);font-size:14px;margin:0 0 6px}
+.pw{position:relative}.pw .in{padding-right:44px}.pw button{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;width:34px;height:34px;color:var(--muted);display:grid;place-items:center;margin-top:2px}.pw button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.reg-ck{display:flex;gap:10px;align-items:flex-start;margin-top:16px;font-size:13.5px;line-height:1.4}.reg-ck input{width:20px;height:20px;margin:1px 0 0;flex:none;accent-color:var(--green)}.reg-ck a{color:var(--green);font-weight:650;text-decoration:none}
+.reg-b{display:block;width:100%;margin-top:16px;padding:14px;font-size:16px;border-radius:12px}
+.reg-l{text-align:center;margin-top:14px;font-size:14px;color:var(--muted)}.reg-l a{color:var(--green);font-weight:700;text-decoration:none;cursor:pointer}
+
+/* Robô + acabamento profissional */
+.robo-tab{width:26px;height:26px;object-fit:contain;display:block;margin:0 auto}
+.robo-hd{width:26px;height:26px;object-fit:contain;display:block}
+.robo-h2{width:38px;height:38px;object-fit:contain;border-radius:50%;border:1px solid var(--line);background:#fff;padding:3px;box-shadow:0 2px 8px rgba(16,61,130,.12)}
+body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+header{box-shadow:0 2px 12px rgba(16,43,74,.06)}
+.card{border-radius:14px;box-shadow:0 1px 3px rgba(16,43,74,.06),0 4px 14px rgba(16,43,74,.04)}
+.btn{transition:filter .15s,transform .1s}.btn:active{transform:scale(.98)}.btn.g{box-shadow:0 2px 8px rgba(22,163,74,.25)}.btn:hover{filter:brightness(1.05)}
+.in{transition:border-color .15s,box-shadow .15s}.in:focus{outline:0;border-color:var(--blue);box-shadow:0 0 0 3px rgba(22,131,213,.18)}
+nav{box-shadow:0 -2px 12px rgba(16,43,74,.07)}nav button[aria-current=page]::before{content:"";position:absolute;top:0;left:28%;right:28%;height:3px;border-radius:0 0 3px 3px;background:var(--blue)}
+nav button{font-size:10.5px;line-height:1.15}
+h2{letter-spacing:-.2px}
+
+/* Corrige conteúdo vazando para fora da tela (carrinho cortado / faixa branca) */
+html{overflow-x:hidden;max-width:100%}body{overflow-x:clip;max-width:100%;width:100%}
+header{width:100%;box-sizing:border-box}
+header>.row.sp{flex-wrap:nowrap;gap:8px;width:100%}
+header>.row.sp>img{height:30px;width:auto;flex:0 1 auto;min-width:0;max-width:38%;object-fit:contain;object-position:left center}
+header>.row.sp>.row{flex:none;gap:6px;flex-wrap:nowrap}
+header .ib{width:40px;height:40px;flex:none}
+header .ib.cta{width:auto;padding:0 12px;font-size:12.5px;height:38px}
+header .ib.cta.in{width:40px;height:40px;padding:0}
+.strip{box-sizing:border-box;width:100%}
+.rail,.chips{max-width:100vw}
+</style></head><body>
+<div class="strip">🚚 Frete grátis em todos os produtos · 💵 Pague na entrega · 🎟️ Cupons no VIP</div>
+<div class="strip" style="background:#F59E0B;color:#3B2300;font-weight:700;padding-top:6px">🧪 Versão BETA · site em fase de lançamento</div>
+<header><div class="row sp"><img src="logos/farma-logo-horizontal.svg" alt="FARMA+" onclick="go('home')"><div class="row"><button class="ib cta" id="bAcc" onclick="accMode='reg';go('conta')" aria-label="Criar conta grátis">Criar conta grátis</button><button class="ib" onclick="go('ia')" aria-label="Tire Dúvidas"><img src="logos/robo-tire-duvidas.png" alt="" class="robo-hd"></button><button class="ib" onclick="go('cart')" aria-label="Carrinho"><svg class="cart-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.2 11.1a2 2 0 0 0 2 1.6h8.7a2 2 0 0 0 1.9-1.4L22 8H6"/><path d="M9 20h.01M18 20h.01"/></svg><span class="bd" id="bd">0</span></button></div></div>
+<form class="search" onsubmit="doSearch(event)"><input id="q" placeholder="Busque por produto ou marca" aria-label="Buscar"><button class="btn">Buscar</button></form></header>
+<main>
+<section class="pg on" id="home">
+<div class="rail" id="bans"></div>
+<div class="rail" id="catRail"></div>
+<h2>🔥 Mais vendidos</h2><div class="rail" id="top"></div>
+<div class="card soft row sp"><div><h3><img src="logos/pin-localizacao.png" alt="" class="pin"> Farmácias perto de você</h3><div class="muted">Busque no Google Maps</div></div><button class="btn sm" onclick="go('phs')">Buscar</button></div>
+<h2>Todos os produtos</h2><div id="all"></div>
+</section>
+<section class="pg" id="search"><h2 id="sT" style="margin-top:2px">Produtos</h2><div class="chips" id="chips"></div><div id="list"></div></section>
+<section class="pg" id="prod"></section>
+<section class="pg" id="phs"><h2 style="margin-top:2px">Farmácias na Bahia</h2>
+<div class="card"><b><img src="logos/pin-localizacao.png" alt="" class="pin"> Onde você está?</b>
+<select class="in" id="city" aria-label="Cidade" onchange="phRender()" style="width:100%;margin:10px 0 8px"></select>
+<input class="in" id="bairro" placeholder="Bairro, rua ou CEP (opcional)" aria-label="Bairro" style="width:100%;margin-bottom:10px">
+<div class="row"><button class="btn grow" onclick="mapGo()">Buscar no Google</button><button class="btn o grow" onclick="askLoc()">Minha localização</button></div>
+<div class="muted" id="lm" style="margin-top:8px"></div></div>
+<iframe class="map" id="map" title="Mapa de farmácias" loading="lazy" hidden></iframe>
+<a class="btn o f" id="gl" target="_blank" rel="noopener" hidden style="display:none;margin-top:10px;text-align:center;text-decoration:none">Abrir no Google Maps</a>
+<h2>Farmácias parceiras</h2><div id="phList"></div>
+<button class="btn o sm" onclick="adm()">🔐 Área do lojista</button>
+<div id="admin" class="card soft" hidden style="margin-top:12px"><h3>Área do lojista</h3><p class="muted">Procure a farmácia no Google, copie o link do mapa e cole abaixo.</p>
+<input class="in" id="an" placeholder="Nome da farmácia" style="width:100%;margin:6px 0">
+<select class="in" id="ac" aria-label="Cidade da farmácia" style="width:100%;margin:6px 0"></select>
+<input class="in" id="ae" placeholder="Endereço" style="width:100%;margin:6px 0">
+<input class="in" id="at" placeholder="Telefone / WhatsApp" style="width:100%;margin:6px 0">
+<input class="in" id="ah" placeholder="Horário (ex.: Seg a sáb, 8h às 20h)" style="width:100%;margin:6px 0">
+<input class="in" id="al" placeholder="Link do Google Maps (opcional)" style="width:100%;margin:6px 0 10px">
+<div class="row"><button class="btn o grow" onclick="gFind()">🔎 Procurar no Google</button><button class="btn g grow" onclick="addPartner()">Salvar</button></div>
+<div id="adList" style="margin-top:10px"></div>
+<div class="notice">Salvo só neste navegador. Para aparecer para todos os clientes, me envie a lista que eu coloco no código.</div></div></section>
+<section class="pg" id="conta"></section>
+<section class="pg" id="cart"></section>
+<section class="pg" id="checkout"></section>
+<section class="pg" id="done"></section>
+<section class="pg" id="ia"><h2 style="margin-top:2px;display:flex;align-items:center;gap:10px"><img src="logos/robo-tire-duvidas.png" alt="" class="robo-h2">Tire Dúvidas</h2><p class="muted">Tire dúvidas sobre produtos, preços, cupons, cashback, farmácias e como comprar. Não substituo médico ou farmacêutico.</p>
+<div class="card"><div class="chips" id="sug"></div><div class="chat" id="chat" aria-live="polite"><div class="bub">Olá, tudo bem? 😊 Eu sou a FARMA+ IA. Qual é o seu nome?</div></div>
+<form class="row" id="iaForm" style="margin-top:10px" onsubmit="askIA(event)"><input class="in" id="iaq" placeholder="Digite sua dúvida" aria-label="Pergunta" maxlength="300"><button class="btn g">Enviar</button></form></div></section>
+<section class="pg" id="vip"><h2 style="margin-top:2px">FARMA+ VIP</h2>
+<div class="card wallet"><div class="wallet-head"><div class="muted" style="color:#D6E8FA">Saldo de cashback (exemplo)</div><div class="wallet-bank" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M4 11h24L16 4 4 11Z"/><path d="M6 26h20M4 29h24M8 12v12m5-12v12m6-12v12m5-12v12"/></svg></div></div><div class="big">R$ 100,00</div>
+<div class="sub"><div>Cashback a receber<b id="cbp">R$ 0,00</b></div><div>Nível<b>Prata · 1.250 pts</b></div></div>
+<button class="btn g sm" style="margin-top:12px" onclick="dlg('Usar cashback','O resgate de cashback será ativado quando houver pagamento e regras jurídicas aprovadas.')">Como usar meu cashback</button></div>
+<div class="card"><h3>Cashback FARMA+</h3><p class="muted" style="margin:6px 0 0">Ganhe 3% de volta em compras concluídas (valor de exemplo). Compras canceladas são estornadas.</p><div class="bar"><i style="width:83%"></i></div><div class="muted">Faltam 250 pontos para o nível Ouro.</div></div>
+<h2>Cupons</h2><p class="muted" style="margin-top:-4px">Cupons por código, distribuídos pelas farmácias parceiras. Digite o código ao finalizar o pedido ou toque em Aplicar.</p><div id="cps"></div><div class="notice">Carteira sem dinheiro real: nenhum valor é recebido, guardado ou enviado nesta versão.</div></section>
+</main>
+<nav id="tabs"></nav><div class="toast" id="toast" role="status"></div>
+<dialog id="dg"><h3 id="dT"></h3><p id="dB"></p><button class="btn f" onclick="dg.close()">Entendi</button></dialog>
+<script>
+const CATS=[["A","Medicamentos","💊"],["B","Vitaminas","🍊"],["C","Higiene","🧼"],["D","Cuidados com a pele","🧴"],["P","Perfumaria","🌸"],["Q","Batom","💄"],["S","Esmaltes","💅"],["G","Infantil","👶"],["L","Saúde bucal","🦷"],["J","Primeiros socorros","🩹"],["K","Equipamentos","🌡️"],["M","Íntimo","💗"],["O","Repelentes","🦟"]];
+const IC={A:'<rect x="2.5" y="8.5" width="19" height="7" rx="3.5" transform="rotate(-40 12 12)"/><path d="M9.2 14.8l5.6-5.6"/>',B:'<circle cx="12" cy="13.5" r="7.5"/><path d="M12 6V4M12 4c1-1.5 3-1.800 4.500-1"/><path d="M12 9.500v8M8 13.500h8"/>',C:'<rect x="6.500" y="10" width="11" height="11" rx="2.500"/><path d="M10 10V6.500h4V10M10 6.500h6.500V4.500H13"/><path d="M10 15.500h4"/>',D:'<path d="M12 3c4 5 6.500 8 6.500 11.200a6.500 6.500 0 0 1-13 0C5.500 11 8 8 12 3z"/><path d="M9 14.500a3 3 0 0 0 2.500 3"/>',G:'<path d="M10 9V7a2 2 0 0 1 4 0v2"/><path d="M11 4h2"/><rect x="7.500" y="9" width="9" height="12" rx="2.500"/><path d="M7.500 14h3M7.500 18h3"/>',L:'<path d="M7.500 3.500C5 3.500 3.500 5.500 3.500 8c0 3 1.500 4 2 7 .3 2 .8 5 2 5s1.700-3 2.200-4.500c.3-1 .8-1.500 2.300-1.500s2 .5 2.300 1.500c.5 1.500 1 4.500 2.200 4.500s1.700-3 2-5c.5-3 2-4 2-7 0-2.500-1.500-4.500-4-4.500-2 0-2.500 1-4.500 1s-2.500-1-4.500-1z"/>',J:'<rect x="3" y="7" width="18" height="13" rx="3"/><path d="M9 7V5h6v2M12 10.500v6M9 13.500h6"/>',K:'<path d="M10 14V5a2 2 0 0 1 4 0v9a4 4 0 1 1-4 0z"/><circle cx="12" cy="16.500" r="1.500"/><path d="M12 15V9"/>',M:'<path d="M12 20.500s-7.500-4.500-7.500-10.500A4.200 4.200 0 0 1 12 7.500 4.200 4.200 0 0 1 19.500 10c0 6-7.500 10.500-7.500 10.500z"/>',O:'<ellipse cx="12" cy="13.500" rx="2.500" ry="4.500"/><path d="M12 9V6M9.500 11.500L5 8.500M14.500 11.500L19 8.500M9.500 14.500H4.500M14.500 14.500h5M10 17.500l-4 3M14 17.500l4 3"/>',P:'<rect x="6" y="8" width="12" height="13" rx="2"/><path d="M9 8V5h6v3M10 3h4"/>',Q:'<path d="M9 9V6.500C9 4.800 10.300 3 12 3s3 1.800 3 3.500V9"/><rect x="7" y="9" width="10" height="4" rx="1"/><rect x="8" y="13" width="8" height="8" rx="1.500"/>',S:'<rect x="7" y="11" width="10" height="10" rx="2.500"/><rect x="10" y="3" width="4" height="8" rx="1.200"/><path d="M7 15.500h10"/>',"*":'<rect x="3.500" y="3.500" width="7" height="7" rx="1.800"/><rect x="13.500" y="3.500" width="7" height="7" rx="1.800"/><rect x="3.500" y="13.500" width="7" height="7" rx="1.800"/><rect x="13.500" y="13.500" width="7" height="7" rx="1.800"/>'};
+const GR={A:["#FF9A3D","#E8590C"],B:["#FFB020","#F97316"],C:["#38BDF8","#1683D5"],D:["#F472B6","#DB2777"],G:["#60A5FA","#4F46E5"],L:["#2DD4BF","#0D9488"],J:["#F87171","#DC2626"],K:["#34D399","#059669"],M:["#FB7185","#E11D48"],O:["#4ADE80","#16A34A"],P:["#F472B6","#BE185D"],Q:["#F43F5E","#9F1239"],S:["#C084FC","#7E22CE"],"*":["#103D82","#1683D5"]};
+const svg=id=>`<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[id]}</svg>`,grad=id=>`linear-gradient(135deg,${GR[id][0]},${GR[id][1]})`;
+const th=(p,st,oc)=>`<div class="pi" style="background:${grad(p.c)};${st||""}"${oc?` onclick="${oc}"`:""}>${svg(p.c)}<img src="produtos/${p.id}.jpg" alt="" loading="lazy" onerror="this.remove()"></div>`;
+const PH=[{id:"vip",n:"Farmácia VIP",cid:"Salvador",a:"Endereço de exemplo, 100",h:"Seg a sáb, 8h às 20h"},{id:"aba",n:"Farmácia Abaeté",cid:"Feira de Santana",a:"Endereço de exemplo, 200",h:"Todos os dias, 7h às 22h"},{id:"fam",n:"Farmácia da Família",cid:"Vitória da Conquista",a:"Endereço de exemplo, 300",h:"Seg a sex, 8h às 18h"}];
+/* t: livre|otc|rx|ctl · r: ok|pend · v: vendas (demo) · o: [farmácia, preço, estoque, horas desde atualização] */
+const PR=[
+{id:6,n:"Fralda infantil M com 40 un.",c:"G",b:"Marca Demo C",t:"livre",r:"ok",v:760,o:[["aba",54.9,1,3],["vip",58,1,8]]},
+{id:9,n:"Repelente de insetos 200ml",c:"O",b:"Marca Demo A",t:"livre",r:"ok",v:650,o:[["aba",21.9,1,2],["fam",19.9,1,3]]},
+{id:15,n:"Anthelios Airlicium+ FPS 80 Antioleosidade",c:"D",b:"La Roche-Posay",t:"livre",r:"ok",v:990,o:[["vip",89.9,1,2],["aba",94.9,1,5],["fam",87.5,1,3]]},
+{id:16,n:"Protetor Solar Facial FPS 50 50g",c:"D",b:"Marca Demo A",t:"livre",r:"ok",v:380,o:[["aba",34.9,1,3],["vip",36.9,1,4]]},
+{id:17,n:"Sun Protetor Solar Facial Controle de Brilho FPS 50 50ml",c:"D",b:"Nivea",t:"livre",r:"ok",v:360,o:[["fam",42.9,1,2],["vip",45.9,1,6]]},
+{id:18,n:"Sun Protect & Moisture FPS 50+",c:"D",b:"Nivea",t:"livre",r:"ok",v:340,o:[["vip",49.9,1,2],["aba",52.9,1,5],["fam",47.9,1,3]]},
+{id:19,n:"Fotoprotetor Fusion Water FPS 50",c:"D",b:"Isdin",t:"livre",r:"ok",v:320,o:[["aba",112.9,1,4],["vip",118,1,7]]},
+{id:20,n:"Sun Toque Seco Antissinais Facial FPS 70 40ml",c:"D",b:"Nivea",t:"livre",r:"ok",v:300,o:[["fam",38.9,1,2],["vip",41.5,1,5]]},
+{id:21,n:"Loção Hidratante Pele Seca a Extra Seca 473ml",c:"D",b:"CeraVe",t:"livre",r:"ok",v:940,o:[["vip",84.9,1,3],["aba",89.9,1,6]]},
+{id:22,n:"Kit Ácido Salicílico: Sabonete, Esfoliante e Sérum",c:"D",b:"Dermachem",t:"livre",r:"ok",v:260,o:[["aba",79.9,1,2],["fam",82,1,4]]},
+{id:23,n:"Creme Hidratante Pele Seca a Extra Seca 200g",c:"D",b:"CeraVe",t:"livre",r:"ok",v:240,o:[["fam",62.9,1,3],["vip",62.9,1,5]]},
+{id:24,n:"Skincare Gel 7% AHA Ácido Mandélico + Alfa-Arbutin 30g",c:"Q",b:"Creamy",t:"livre",r:"ok",v:220,o:[["vip",49.9,1,2],["aba",52,1,4]]},
+{id:25,n:"Batom Cremoso",c:"Q",b:"MAC",t:"livre",r:"ok",v:210,o:[["vip",99,1,3],["aba",99,1,6]]},
+{id:26,n:"Lip Oil",c:"Q",b:"Paulis Makeup",t:"livre",r:"ok",v:200,o:[["fam",19.9,1,2],["aba",21.5,1,5]]},
+{id:27,n:"Super Stay Matte Ink Batom Líquido 5ml",c:"Q",b:"Maybelline",t:"livre",r:"ok",v:900,o:[["vip",44.9,1,2],["aba",47.9,1,4],["fam",43.5,1,3]]},
+{id:28,n:"Gloss Labial",c:"S",b:"Melu by Ruby Rose",t:"livre",r:"ok",v:180,o:[["aba",16.9,1,3],["fam",18.5,1,5]]},
+
+{id:30,n:"Paracetamol 750mg 20 comprimidos",c:"A",b:"Prati-Donaduzzi",t:"otc",r:"ok",v:780,o:[["fam",8.9,1,2],["vip",9.5,1,3],["aba",10.2,1,5]]},
+{id:31,n:"Paracetamol 750mg 20 comprimidos",c:"A",b:"Neo Química",t:"otc",r:"ok",v:760,o:[["vip",9.2,1,2],["fam",9.7,1,4],["aba",10.5,1,5]]},
+{id:32,n:"Paracetamol 500mg 20 comprimidos",c:"A",b:"Prati-Donaduzzi",t:"otc",r:"ok",v:820,o:[["fam",6.9,1,2],["vip",7.5,1,3],["aba",8.2,1,5]]},
+{id:33,n:"Ibuprofeno 600mg comprimidos",c:"A",b:"Genérico",t:"rx",r:"ok",v:420,o:[["vip",12.9,1,2],["fam",13.5,1,4]]},
+{id:34,n:"Ibuprofeno gotas 100mg/mL 20mL",c:"A",b:"Medley",t:"otc",r:"ok",v:570,o:[["fam",14.9,1,2],["vip",15.5,1,4],["aba",16.2,1,5]]},
+{id:35,n:"Buscofem ibuprofeno 400mg 10 cápsulas",c:"A",b:"Buscofem",t:"otc",r:"ok",v:610,o:[["vip",19.9,1,2],["fam",20.9,1,4],["aba",21.5,1,5]]},
+{id:36,n:"Ibuprofeno 400mg 10 cápsulas",c:"A",b:"Ibupril",t:"otc",r:"ok",v:590,o:[["fam",16.9,1,2],["vip",17.5,1,4],["aba",18.2,1,5]]},
+{id:37,n:"Dipirona 500mg + cafeína 65mg 16 comprimidos",c:"A",b:"Neo Química",t:"otc",r:"ok",v:530,o:[["vip",11.9,1,2],["fam",12.5,1,4],["aba",13.2,1,5]]},
+{id:38,n:"Novalgina dipirona gotas 500mg/mL 20mL",c:"A",b:"Novalgina",t:"otc",r:"ok",v:700,o:[["fam",13.9,1,2],["vip",14.5,1,4],["aba",15.2,1,5]]},
+{id:39,n:"Malbec Eau de Toilette 100ml",c:"P",b:"O Boticário",t:"livre",r:"ok",v:640,o:[["vip",249.9,1,2],["aba",249.9,1,2],["fam",249.9,1,2]]},
+{id:40,n:"Egeo Choc High Desodorante Colônia 90ml",c:"P",b:"O Boticário",t:"livre",r:"ok",v:600,o:[["vip",164.9,1,2],["aba",164.9,1,2],["fam",164.9,1,2]]},
+{id:41,n:"Natura Essencial Elixir Deo Parfum 100ml",c:"P",b:"Natura",t:"livre",r:"ok",v:9999,o:[["vip",279.9,1,2],["aba",279.9,1,2],["fam",279.9,1,2]]},
+{id:42,n:"Eudora Eau de Parfum 75ml",c:"P",b:"Eudora",t:"livre",r:"ok",v:450,o:[["vip",244.9,1,2],["aba",244.9,1,2],["fam",244.9,1,2]]},
+{id:43,n:"Botica 214 Dark Mint Eau de Parfum 90ml",c:"P",b:"O Boticário",t:"livre",r:"ok",v:9998,o:[["vip",249.9,1,2],["aba",249.9,1,2],["fam",249.9,1,2]]},
+{id:60,n:"Floratta Red Desodorante Colônia 75ml",c:"P",b:"O Boticário",t:"livre",r:"ok",v:420,o:[["vip",149.9,1,2],["aba",169.9,1,2],["fam",149.9,1,2]]},
+{id:61,n:"Floratta Rose Desodorante Colônia 75ml",c:"P",b:"O Boticário",t:"livre",r:"ok",v:410,o:[["vip",174.9,1,2],["aba",174.9,1,2],["fam",174.9,1,2]]},
+{id:44,n:"Fralda Personal Baby Protect & Sec M com 90 un.",c:"G",b:"Personal Baby",t:"livre",r:"ok",v:500,o:[["aba",79.9,1,3],["vip",79.9,1,6]]},
+{id:45,n:"Fralda Pampers Pants Ajuste Total G com 94 un.",c:"G",b:"Pampers",t:"livre",r:"ok",v:840,o:[["fam",119.9,1,2],["vip",119.9,1,4],["aba",119.9,1,3]]},
+{id:46,n:"Fralda Enzzo Baby G com 80 un.",c:"G",b:"Enzzo Baby",t:"livre",r:"ok",v:480,o:[["vip",69.9,1,2],["fam",72.9,1,5]]},
+
+{id:47,n:"Condicionador Seda Liso Perfeito 325ml",c:"C",b:"Seda",t:"livre",r:"ok",v:760,o:[["vip",8.99,1,1],["aba",8.99,1,1],["fam",8.99,1,1]]},
+{id:48,n:"Condicionador Elseve Óleo Extraordinário 300ml",c:"C",b:"L'Oréal Paris Elseve",t:"livre",r:"ok",v:740,o:[["vip",19.99,1,1],["aba",19.99,1,1],["fam",19.99,1,1]]},
+{id:49,n:"Condicionador Palmolive Naturals Detox Energizante 350ml",c:"C",b:"Palmolive",t:"livre",r:"ok",v:690,o:[["vip",7.49,1,1],["aba",7.49,1,1],["fam",7.49,1,1]]},
+{id:50,n:"Condicionador TRESemmé Hidratação Profunda 650ml",c:"C",b:"TRESemmé",t:"livre",r:"ok",v:820,o:[["vip",27.9,1,1],["aba",27.9,1,1],["fam",27.9,1,1]]},
+{id:51,n:"Condicionador Seda Ceramidas 325ml",c:"C",b:"Seda",t:"livre",r:"ok",v:790,o:[["vip",8.49,1,1],["aba",8.49,1,1],["fam",8.49,1,1]]},
+{id:52,n:"Condicionador TRESemmé Brilho Lamelar 400ml",c:"C",b:"TRESemmé",t:"livre",r:"ok",v:770,o:[["vip",22.9,1,1],["aba",22.9,1,1],["fam",22.9,1,1]]},
+{id:53,n:"Shampoo Clear Men Sports Limpeza Profunda 200ml",c:"C",b:"Clear",t:"livre",r:"ok",v:850,o:[["vip",25.99,1,1],["aba",25.99,1,1],["fam",25.99,1,1]]},
+{id:64,n:"Loção Deo Hidratante Paixão Tentadora Ameixa Rubi 200ml",c:"D",b:"Paixão",t:"livre",r:"ok",v:436,o:[["vip",13.09,1,2],["aba",13.09,1,2],["fam",13.09,1,2]]},
+{id:65,n:"Protetor Solar PS-01 Principia FPS 40 40ml",c:"D",b:"Principia",t:"livre",r:"ok",v:435,o:[["vip",44,1,2],["aba",44,1,2],["fam",44,1,2]]},
+{id:66,n:"Kit Séruns Principia: VC-10 + Rn-0,3 + AH-2 (3x 30ml)",c:"D",b:"Principia",t:"livre",r:"ok",v:434,o:[["vip",202,1,2],["aba",202,1,2],["fam",202,1,2]]},
+{id:67,n:"Óleo de Rosa Mosqueta Facial e Corporal 30ml",c:"D",b:"Bella Phytus",t:"livre",r:"ok",v:433,o:[["vip",24,1,2],["aba",24,1,2],["fam",24,1,2]]},
+{id:68,n:"Óleo Vegetal Rosa Mosqueta 100% Puro 30ml",c:"D",b:"Ya Ya Natural",t:"livre",r:"ok",v:432,o:[["vip",17.5,1,2],["aba",17.5,1,2],["fam",17.5,1,2]]},
+{id:69,n:"Creme Facial 7 em 1 Antissinais Ultra Leve 100g",c:"D",b:"Nivea",t:"livre",r:"ok",v:431,o:[["vip",21.99,1,2],["aba",21.99,1,2],["fam",21.99,1,2]]},
+{id:70,n:"Creme Facial 7 em 1 Nutritivo Ultra Leve 100g",c:"D",b:"Nivea",t:"livre",r:"ok",v:430,o:[["vip",21.99,1,2],["aba",21.99,1,2],["fam",21.99,1,2]]},
+{id:71,n:"Creme Hidratante Lata 56g",c:"D",b:"Nivea",t:"livre",r:"ok",v:429,o:[["vip",22.5,1,2],["aba",22.5,1,2],["fam",22.5,1,2]]},
+{id:72,n:"Nativa SPA Ameixa Intensa Creme Perfumado Desodorante Corporal 400ml",c:"D",b:"O Boticário",t:"livre",r:"ok",v:428,o:[["vip",89.9,1,2],["aba",89.9,1,2],["fam",89.9,1,2]]},
+{id:73,n:"Shampoo Anticaspa Clear Men Ice Cool Menthol 400ml",c:"C",b:"Clear",t:"livre",r:"ok",v:427,o:[["vip",15.99,1,2],["aba",15.99,1,2],["fam",15.99,1,2]]},
+{id:74,n:"Minoxidil 5% Turbinado Loção Capilar 120ml (manipulado)",c:"A",b:"Miligrama",t:"rx",r:"ok",v:426,o:[["vip",79.9,1,2],["aba",79.9,1,2],["fam",79.9,1,2]]},
+{id:75,n:"Minoxidil 50mg/mL Refil 50ml Genérico",c:"A",b:"União Química",t:"rx",r:"ok",v:425,o:[["vip",39.9,1,2],["aba",39.9,1,2],["fam",39.9,1,2]]},
+{id:76,n:"Minoxidil 2,5mg com 30 cápsulas",c:"A",b:"Oficial Farma",t:"rx",r:"ok",v:424,o:[["vip",49.9,1,2],["aba",49.9,1,2],["fam",49.9,1,2]]},
+{id:77,n:"Minoxidil 5% Spray 50ml (manipulado)",c:"A",b:"Drogal",t:"rx",r:"ok",v:423,o:[["vip",39.9,1,2],["aba",39.9,1,2],["fam",39.9,1,2]]},
+];
+
+const PHOTO_IDS=new Set([6,9,15,16,17,18,19,20,21,22,23,24,25,26,27,28,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,60,61,64,65,66,67,68,69,70,71,72,73,74,75,76,77]);
+for(let i=PR.length-1;i>=0;i--){if(!PHOTO_IDS.has(PR[i].id))PR.splice(i,1)}
+
+const $=i=>document.getElementById(i),dg=$("dg"),esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const R=v=>"R$ "+v.toFixed(2).replace(".",","),P=id=>PR.find(p=>p.id===id),F=id=>PH.find(f=>f.id===id),C=id=>CATS.find(c=>c[0]===id);
+const avail=o=>o[2]&&o[3]<=24,best=p=>p.o.filter(avail).sort((a,b)=>a[1]-b[1])[0];
+function sale(p){if(p.t==="rx")return[0,"Exige receita · venda online indisponível","x"];if(p.t==="ctl")return[0,"Controle especial · venda online indisponível","x"];if(p.r!=="ok")return[0,"Aguardando validação regulatória","d"];return[1,p.t==="otc"?"Sem receita":"Venda livre",""]}
+const can=p=>sale(p)[0]&&best(p);
+function dlgOpen(t,b){$("dT").textContent=t;$("dB").textContent=b;dg.showModal()}window.dlg=dlgOpen;
+function toast(m){const t=$("toast");t.textContent=m;t.style.display="block";clearTimeout(window._t);window._t=setTimeout(()=>t.style.display="none",2200)}
+/* carrinho (salvo no navegador) */
+let cart=[],coupon="",S={cat:"",term:""};
+try{cart=JSON.parse(localStorage.getItem("farma_cart")||"[]")}catch(e){}
+const save=()=>{try{localStorage.setItem("farma_cart",JSON.stringify(cart))}catch(e){}$("bd").textContent=cart.reduce((a,i)=>a+i.q,0)};
+function add(pid,fid){const p=P(pid);if(!can(p)||(fid&&!avail(p.o.find(o=>o[0]===fid)||[0,0,0,99]))){toast("Produto indisponível para compra online");return 0}
+fid=fid||best(p)[0];const i=cart.find(x=>x.p===pid&&x.f===fid);i?i.q++:cart.push({p:pid,f:fid,q:1});save();toast("✓ Adicionado ao carrinho");return 1}
+function buy(pid,fid){if(add(pid,fid))go("cart")}
+function chg(k,d){cart[k].q+=d;if(cart[k].q<1)cart.splice(k,1);save();rCart()}
+const price=i=>P(i.p).o.find(o=>o[0]===i.f)[1];
+/* navegação */
+const TABS=[["home",'<svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="5" rx="1.5"/><rect x="13" y="10" width="8" height="11" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/></svg>',"Início"],["phs",'<img src="logos/pin-localizacao.png" alt="" class="pin tab">',"Farmácias"],["ia",'<img src="logos/robo-tire-duvidas.png" alt="" class="robo-tab">',"Tire Dúvidas"],["vip",'<svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="6"/><path d="M12 6.2l.95 1.9 2.1.3-1.5 1.5.35 2.1-1.9-1-1.9 1 .35-2.1-1.5-1.5 2.1-.3z"/><path d="M8.5 14L7 21l5-2.8 5 2.8-1.5-7"/></svg>',"VIP"],["cart",'<svg class="cart-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.2 11.1a2 2 0 0 0 2 1.6h8.7a2 2 0 0 0 1.9-1.4L22 8H6"/><path d="M9 20h.01M18 20h.01"/></svg>',"Carrinho"]];
+$("tabs").innerHTML=TABS.map(([k,i,l])=>`<button data-p="${k}" onclick="go('${k}')"><i>${i}</i>${l}</button>`).join("");
+function go(id){document.querySelectorAll(".pg").forEach(p=>p.classList.toggle("on",p.id===id));const t={search:"home",prod:"home",checkout:"cart",done:"cart"}[id]||id;document.body.classList.toggle("ck",id==="checkout");document.querySelectorAll("nav button").forEach(b=>b.dataset.p===t?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));if(id==="cart")rCart();if(id==="checkout")rCk();if(id==="vip")rVip();if(id==="conta")rConta();window.scrollTo(0,0)}
+/* cartões */
+const btnAdd=p=>can(p)?`<div class="acts"><button class="buy" onclick="buy(${p.id})">⚡ Comprar agora</button><button class="add" onclick="add(${p.id})">🛒 Adicionar ao carrinho</button></div>`:`<div class="acts"><button class="btn sm" disabled>Indisponível</button></div>`;
+const pcard=(p,i)=>{const b=best(p);return`<div class="pc">${i<3?'<span class="hot">#'+(i+1)+' MAIS VENDIDO</span>':''}${th(p)}<div class="pn" onclick="openP(${p.id})">${esc(p.n)}</div><div class="muted">${esc(p.b)}</div><div class="price">${b?R(b[1]):"Sem oferta"}</div>${can(p)?'<div class="fg">🚚 Frete grátis</div>':""}${btnAdd(p)}</div>`};
+const prow=p=>{const b=best(p),s=sale(p);return`<div class="pr">${th(p,"","openP("+p.id+")")}<div class="grow"><div class="pn" style="min-height:0" onclick="openP(${p.id})">${esc(p.n)}</div><div class="muted">${esc(p.b)} · ${p.o.length} farmácia(s)</div><span class="tag ${s[2]}">${s[1]}</span><div class="price">${b?"a partir de "+R(b[1]):"Sem oferta disponível"}</div>${can(p)?'<div class="fg">🚚 Frete grátis</div>':""}${btnAdd(p)}</div></div>`};
+function rHome(){
+$("bans").innerHTML=[["linear-gradient(135deg,#103D82,#1683D5)","Compare e economize","Mesmo produto, preços diferentes","Ver mais vendidos","top"],["linear-gradient(135deg,#0F8A3D,#4ADE80)","Cashback FARMA+","Ganhe 3% de volta nas compras","Conhecer o VIP","vip"],["linear-gradient(135deg,#E11D48,#F59E0B)","Pergunte à FARMA+ IA","Ache o menor preço em segundos","Falar com a IA","ia"]].map(([g,a,b,c,k])=>`<div class="ban" style="background:${g}"><b>${a}</b><span>${b}</span><button onclick="${k==='top'?"document.getElementById('top').scrollIntoView({behavior:'smooth'})":`go('${k}')`}">${c}</button></div>`).join("");
+$("catRail").innerHTML=[["","Todos"],...CATS].map(c=>{const k=c[0]||"*";return`<button class="ct" onclick="openCat('${c[0]}')"><i style="background:${grad(k)}">${svg(k)}</i>${c[1]}</button>`}).join("");
+$("top").innerHTML=[41,43,71,72,47].map(P).filter(p=>p&&best(p)).map(pcard).join("");
+$("all").innerHTML=PR.map(prow).join("")}
+function openCat(c){S.cat=c;S.term="";$("q").value="";rList();go("search")}
+function doSearch(e){e.preventDefault();S.term=$("q").value.trim().toLowerCase();S.cat="";rList();go("search")}
+function rList(){$("chips").innerHTML=`<button class="chip" aria-pressed="${!S.cat}" onclick="openCat('')">Todas</button>`+CATS.map(c=>`<button class="chip" aria-pressed="${S.cat===c[0]}" onclick="openCat('${c[0]}')">${c[1]}</button>`).join("");
+const L=PR.filter(p=>(!S.cat||p.c===S.cat)&&(!S.term||(p.n+" "+p.b+" "+C(p.c)[1]).toLowerCase().includes(S.term)));
+$("sT").textContent=S.term?`Resultados para "${S.term}"`:S.cat?C(S.cat)[1]:"Todos os produtos";
+$("list").innerHTML=L.length?L.map(prow).join(""):'<p class="muted">Nenhum produto encontrado.</p>'}
+function openP(id){const p=P(id),s=sale(p);
+$("prod").innerHTML=`<button class="btn o sm" onclick="go('home')">← Voltar</button>${th(p,"height:auto;aspect-ratio:1;max-width:340px;margin:12px auto")}<h2 style="margin:0">${esc(p.n)}</h2><div class="muted">${esc(p.b)} · ${C(p.c)[1]}</div><p><span class="tag ${s[2]}">${s[1]}</span> ${s[0]?'<span class="fg">🚚 Frete grátis</span>':""}</p><h3>Ofertas das farmácias</h3><div class="card" style="margin-top:8px">${[...p.o].sort((a,b)=>a[1]-b[1]).map(o=>{const f=F(o[0]),ok=avail(o)&&s[0];return`<div class="offer"><div class="grow"><b>${esc(f.n)}</b><div class="muted">${o[2]?o[3]>24?"Preço desatualizado":"Em estoque":"Sem estoque"}</div></div><div class="price">${R(o[1])}</div><div class="acts">${ok?`<button class="buy" onclick="buy(${p.id},'${o[0]}')">⚡ Comprar agora</button><button class="add" onclick="add(${p.id},'${o[0]}')">🛒 Adicionar ao carrinho</button>`:'<button class="btn sm" disabled>Indisponível</button>'}</div></div>`}).join("")}</div><div class="notice">Valores de referência pesquisados no varejo online. Podem variar por região, loja, frete e promoções. Estoque das farmácias parceiras é demonstrativo e precisa ser confirmado.</div>`;go("prod")}
+function rCart(){let sub=0;const li=cart.map((i,k)=>{const p=P(i.p),pr=price(i);sub+=pr*i.q;return`<div class="pr">${th(p,"width:56px;height:56px")}<div class="grow"><b style="font-size:14px">${esc(p.n)}</b><div class="muted">${esc(F(i.f).n)} · ${R(pr)}</div></div><div class="qty row"><button onclick="chg(${k},-1)" aria-label="Menos">−</button><b>${i.q}</b><button onclick="chg(${k},1)" aria-label="Mais">+</button></div></div>`}).join("");
+const cr=coupon?cpCalc(coupon):{ok:0},d=cr.ok?cr.d:0,tot=Math.max(sub-d,0);
+$("cart").innerHTML=`<h2 style="margin-top:2px">Carrinho</h2>`+(cart.length?`<div class="card">${li}</div><div class="card"><div class="row sp"><span>Subtotal</span><b>${R(sub)}</b></div><div class="row sp"><span>Frete</span><b style="color:var(--green)">Grátis</b></div>${d?`<div class="row sp"><span>Cupom ${coupon}</span><b style="color:var(--green)">− ${R(d)}</b></div>`:""}<div class="row sp" style="margin-top:6px"><b>Total</b><b class="price">${R(tot)}</b></div><div class="muted" style="margin-top:6px">💵 Pagamento na entrega · 💚 Cashback estimado: ${R(tot*.03)}</div></div><button class="btn g f" onclick="goCk()">Finalizar compra</button>`:`<div class="card muted">Seu carrinho está vazio.</div><button class="btn f" onclick="go('home')">Ver produtos</button>`);
+cbv=cart.length?(sub-d)*.03:0}
+let cbv=0;
+const ZAP_LOJA="5577981612700"; /* WhatsApp que recebe os pedidos (55 + DDD + número) */
+/* Cupons por código. n: quem distribui · pct: % · off: R$ fixo · min: compra mínima · max: teto do desconto · f: vale só p/ produtos dessa farmácia (id) */
+const COUPONS={
+BEMVINDO:{n:"FARMA+",t:"10% de desconto na 1ª compra",pct:10},
+PRATA10:{n:"FARMA+ VIP",t:"10% de desconto, até R$ 15 (nível Prata)",pct:10,max:15},
+BAHIA5:{n:"FARMA+",t:"R$ 5 de desconto em compras acima de R$ 40",off:5,min:40},
+VIP10:{n:"Farmácia VIP",t:"10% nos produtos da Farmácia VIP, até R$ 20",pct:10,max:20,f:"vip"},
+ABAETE5:{n:"Farmácia Abaeté",t:"R$ 5 nos produtos da Abaeté, acima de R$ 30",off:5,min:30,f:"aba"},
+FAMILIA15:{n:"Farmácia da Família",t:"15% nos produtos da Família, acima de R$ 50, até R$ 25",pct:15,min:50,max:25,f:"fam"}};
+function cpCalc(k){const c=COUPONS[k];if(!c)return{ok:0,msg:"Cupom inválido"};let base=0;cart.forEach(i=>{if(!c.f||i.f===c.f)base+=price(i)*i.q});
+if(!base)return{ok:0,msg:c.f?"Cupom válido só para produtos da "+F(c.f).n:"Adicione produtos ao carrinho"};
+if(c.min&&base<c.min)return{ok:0,msg:"Compra mínima de "+R(c.min)+(c.f?" na "+F(c.f).n:"")};
+let d=c.pct?base*c.pct/100:c.off;if(c.max)d=Math.min(d,c.max);d=Math.min(d,base);return{ok:1,d:Math.round(d*100)/100}}
+function applyCoupon(k){k=(k||"").trim().toUpperCase();if(!COUPONS[k]){toast("Cupom inválido");return 0}
+if(cart.length){const r=cpCalc(k);if(!r.ok){toast(r.msg);return 0}}
+coupon=k;toast(cart.length?"✓ Cupom "+k+" aplicado":"Cupom "+k+" guardado para a sua compra");if($("checkout").classList.contains("on"))ckSum();return 1}
+function rmCp(){coupon="";ckSum()}
+function totals(){let sub=0;cart.forEach(i=>sub+=price(i)*i.q);const r=coupon?cpCalc(coupon):{ok:0},d=r.ok?r.d:0;return{sub,d,tot:Math.max(sub-d,0)}}
+function rVip(){$("cbp").textContent=R(cbv);$("cps").innerHTML=Object.entries(COUPONS).map(([c,v])=>`<div class="card cp row sp"><div><h3>${c} <span class="tag d">${esc(v.n)}</span></h3><div class="muted">${esc(v.t)}</div></div><button class="btn sm" onclick="if(applyCoupon('${c}')){rCart();go('cart')}">Aplicar</button></div>`).join("")}
+/* checkout */
+let CK={nome:"",ap:"",zap:"",cid:"",bairro:"",rua:"",ref:"",loc:""};
+try{Object.assign(CK,JSON.parse(localStorage.getItem("farma_ck")||"{}"))}catch(e){}
+const ckSave=()=>{try{localStorage.setItem("farma_ck",JSON.stringify(CK))}catch(e){}};
+const fmtZap=v=>{const d=v.replace(/\D/g,"").slice(0,11);if(d.length<3)return d?"("+d:"";if(d.length<7)return`(${d.slice(0,2)}) ${d.slice(2)}`;if(d.length<11)return`(${d.slice(0,2)}) ${d.slice(2,6)}-${d.slice(6)}`;return`(${d.slice(0,2)}) ${d.slice(2,7)}-${d.slice(7)}`};
+function ckSet(k,v){if(k==="zap"){v=fmtZap(v);$("ck_zap").value=v}CK[k]=v;const e=$("ck_"+k);if(e)e.classList.remove("bad");ckSave()}
+function goCk(){if(!cart.length){toast("Seu carrinho está vazio");return}go("checkout")}
+function ckLoc(){if(!navigator.geolocation){toast("Seu navegador não oferece localização");return}$("ckLm").textContent="Buscando sua localização…";navigator.geolocation.getCurrentPosition(p=>{CK.loc="https://www.google.com/maps?q="+p.coords.latitude.toFixed(6)+","+p.coords.longitude.toFixed(6);ckSave();$("ckLm").textContent="✓ Localização anexada ao pedido"},()=>{$("ckLm").textContent="Localização não autorizada. Preencha o endereço abaixo."},{timeout:8000})}
+function ckApply(){const e=$("ck_cp");const v=e.value;if(!v.trim()){toast("Digite o código do cupom");return}applyCoupon(v)}
+function cpHtml(){const r=coupon?cpCalc(coupon):null;
+return`<h3>🎟️ Cupom de desconto</h3><div class="row" style="margin-top:8px"><input class="in" id="ck_cp" placeholder="Digite o código" autocapitalize="characters" autocomplete="off" style="text-transform:uppercase;font-size:16px" onkeydown="if(event.key==='Enter')ckApply()"><button class="btn sm" onclick="ckApply()">Aplicar</button></div>`+(r?(r.ok?`<div class="notice ok">✓ Cupom <b>${esc(coupon)}</b> aplicado: − ${R(r.d)}<button class="btn sm o" onclick="rmCp()">Remover</button></div>`:`<div class="notice wn">⚠ ${esc(coupon)}: ${esc(r.msg)}<button class="btn sm o" onclick="rmCp()">Remover</button></div>`):"")+`<div class="muted" style="margin:12px 0 2px">Cupons das farmácias parceiras</div>`+Object.entries(COUPONS).map(([k,v])=>`<div class="cprow"><div class="grow"><b>${k}</b> <span class="tag d">${esc(v.n)}</span><div class="muted">${esc(v.t)}</div></div><button class="btn sm o" onclick="applyCoupon('${k}')">${coupon===k?"Aplicado":"Usar"}</button></div>`).join("")}
+function ckSum(){const t=totals();$("ckCp").innerHTML=cpHtml();
+$("ckPay").innerHTML=`<h3>Detalhes de pagamento</h3><div class="ckr" style="margin-top:6px"><span>Total dos produtos</span><span>${R(t.sub)}</span></div><div class="ckr"><span>Total do frete</span><span style="color:var(--ok);font-weight:700">Grátis</span></div>${t.d?`<div class="ckr"><span>Desconto do cupom (${esc(coupon)})</span><span style="color:#DC2626">− ${R(t.d)}</span></div>`:""}<div class="ckr tot"><b>Pagamento total</b><b>${R(t.tot)}</b></div>`;
+$("ckTot").textContent=R(t.tot);$("ckEco").innerHTML=t.d?`Economizou <b style="color:#E8590C">${R(t.d)}</b> · frete grátis`:"🚚 Frete grátis";}
+function rCk(){const box=$("checkout");
+if(!cart.length){box.innerHTML='<div class="card muted">Seu carrinho está vazio.</div><button class="btn f" onclick="go(\'home\')">Ver produtos</button>';return}
+const g={};cart.forEach(i=>(g[i.f]=g[i.f]||[]).push(i));
+const stores=Object.keys(g).map(f=>{let n=0,sub=0;const rows=g[f].map(i=>{const p=P(i.p),pr=price(i);n+=i.q;sub+=pr*i.q;return`<div class="pr" style="border:0;padding:8px 0">${th(p,"width:64px;height:64px")}<div class="grow"><div style="font-size:14px;font-weight:650;line-height:1.25">${esc(p.n)}</div><div class="muted">${esc(p.b)}</div><div class="row sp"><b class="price" style="font-size:15px">${R(pr)}</b><span class="muted">x${i.q}</span></div></div></div>`}).join("");
+return`<div class="card"><div class="row" style="margin-bottom:4px"><span class="tag">Parceira</span><b>${esc(F(f).n)}</b></div>${rows}<div class="ckl">Opção de entrega</div><div class="opt"><div class="row sp"><b>🚚 Entrega grátis</b><b style="color:var(--ok)">Grátis</b></div><div class="muted">Entrega no endereço informado · pague ao receber</div></div><div class="row sp" style="margin-top:12px;padding-top:10px;border-top:1px solid var(--line)"><span>Total de ${n} ${n>1?"itens":"item"}</span><b class="price">${R(sub)}</b></div></div>`}).join("");
+const inp=(k,lbl,ph,extra)=>`<label class="fld">${lbl}<input class="in" id="ck_${k}" value="${esc(CK[k])}" placeholder="${ph}" oninput="ckSet('${k}',this.value)" ${extra||""}></label>`;
+box.innerHTML=`<button class="btn o sm" onclick="go('cart')">← Voltar ao carrinho</button><h2 style="margin-top:12px">Finalizar pedido</h2>
+<div class="card"><h3>👤 Seus dados</h3>${inp("nome",'Nome completo <span class="req">*</span>',"Ex.: Maria da Silva Santos",'autocomplete="name" maxlength="80"')}${inp("ap","Apelido (opcional)","Como prefere ser chamado(a)",'maxlength="30"')}${inp("zap",'Número do WhatsApp <span class="req">*</span>',"(71) 99999-9999",'type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="15"')}</div>
+<div class="card"><h3><img src="logos/pin-localizacao.png" alt="" class="pin"> Endereço de entrega</h3><div class="muted">Entregamos em todas as cidades da Bahia.</div>
+<label class="fld">Cidade <span class="req">*</span><select class="in" id="ck_cid" onchange="ckSet('cid',this.value)"><option value="">Selecione a cidade</option>${CITIES.map(c=>`<option${c===CK.cid?" selected":""}>${esc(c)}</option>`).join("")}</select></label>
+${inp("bairro",'Bairro <span class="req">*</span>',"Ex.: Pituba",'maxlength="60" autocomplete="address-level3"')}${inp("rua",'Rua e número <span class="req">*</span>',"Ex.: Rua das Flores, 120",'maxlength="100" autocomplete="street-address"')}${inp("ref","Complemento / ponto de referência (opcional)","Ex.: Apto 12, perto da padaria",'maxlength="100"')}
+<button class="btn o f" style="margin-top:12px" onclick="ckLoc()"><img src="logos/pin-localizacao.png" alt="" class="pin"> Usar minha localização atual</button><div class="muted" id="ckLm" style="margin-top:6px">${CK.loc?"✓ Localização anexada ao pedido":"Opcional: ajuda o entregador a encontrar você."}</div></div>
+${stores}
+<div class="card" id="ckCp"></div>
+<div class="card"><h3>Método de pagamento</h3><div class="row sp" style="margin-top:10px"><div class="row"><span style="font-size:24px">💵</span><div><b>Pagamento na entrega</b><div class="muted">Você paga ao receber o pedido</div></div></div><span class="chk">✓</span></div></div>
+<div class="card" id="ckPay"></div>
+<div class="ckbar"><div><div><div class="muted">Total</div><div class="price" id="ckTot" style="font-size:20px"></div><div class="muted" id="ckEco" style="font-size:12px"></div></div><button class="fp" onclick="placeOrder()">FAZER PEDIDO</button></div></div>`;
+ckSum()}
+function placeOrder(){if(!cart.length){toast("Seu carrinho está vazio");return}
+const nome=CK.nome.trim().replace(/\s+/g," "),z=CK.zap.replace(/\D/g,""),bad=[];
+if(nome.split(" ").filter(w=>w.length>1).length<2)bad.push(["nome","Digite seu nome completo"]);
+if(z.length<10||z.length>11)bad.push(["zap","Digite um WhatsApp válido com DDD"]);
+if(!CK.cid)bad.push(["cid","Escolha a cidade da entrega"]);
+if(CK.bairro.trim().length<2)bad.push(["bairro","Informe o bairro"]);
+if(CK.rua.trim().length<3)bad.push(["rua","Informe a rua e o número"]);
+document.querySelectorAll(".in.bad").forEach(e=>e.classList.remove("bad"));
+if(bad.length){bad.forEach(b=>$("ck_"+b[0]).classList.add("bad"));const e=$("ck_"+bad[0][0]);e.scrollIntoView({block:"center",behavior:"smooth"});e.focus({preventScroll:true});toast(bad[0][1]);return}
+const t=totals(),id="FM"+Date.now().toString(36).slice(-5).toUpperCase();
+const itens=cart.map(i=>({n:P(i.p).n,f:F(i.f).n,q:i.q,v:price(i)})),end=[CK.rua.trim(),CK.bairro.trim(),CK.cid+"/BA"].join(", ")+(CK.ref.trim()?" ("+CK.ref.trim()+")":"");
+const msg=`*Novo pedido FARMA+ #${id}*\n\n👤 ${nome}${CK.ap.trim()?" ("+CK.ap.trim()+")":""}\n📱 ${CK.zap}\n📍 ${end}${CK.loc?"\n🗺️ "+CK.loc:""}\n\n🛒 *Itens*\n`+itens.map(i=>`• ${i.q}x ${i.n} — ${i.f} — ${R(i.v*i.q)}`).join("\n")+`\n\nSubtotal: ${R(t.sub)}\nFrete: Grátis${t.d?"\nCupom "+coupon+": − "+R(t.d):""}\n*Total: ${R(t.tot)}*\n💵 Pagamento na entrega`;
+const wa=ZAP_LOJA?"https://wa.me/"+ZAP_LOJA+"?text="+encodeURIComponent(msg):"";
+try{const o=JSON.parse(localStorage.getItem("farma_orders")||"[]");o.unshift({id,at:new Date().toISOString(),nome,zap:CK.zap,end,itens,tot:t.tot,cupom:coupon});localStorage.setItem("farma_orders",JSON.stringify(o.slice(0,20)))}catch(e){}
+$("done").innerHTML=`<div class="card" style="text-align:center"><div style="font-size:46px">✅</div><h2 style="margin:6px 0">Pedido realizado!</h2><div class="muted">Número do pedido</div><div class="big">#${id}</div><p style="margin:10px 0 0">Pague <b>${R(t.tot)}</b> ao receber. Entrega grátis.</p></div>
+<div class="card"><h3>Resumo</h3>${itens.map(i=>`<div class="ckr"><span>${i.q}x ${esc(i.n)}</span><span>${R(i.v*i.q)}</span></div>`).join("")}${t.d?`<div class="ckr"><span>Cupom ${esc(coupon)}</span><span style="color:#DC2626">− ${R(t.d)}</span></div>`:""}<div class="ckr"><span>Frete</span><span style="color:var(--ok);font-weight:700">Grátis</span></div><div class="ckr tot"><b>Total</b><b>${R(t.tot)}</b></div><div class="muted" style="margin-top:8px">📍 ${esc(end)}<br>📱 ${esc(CK.zap)} · ${esc(nome)}</div></div>`+(wa?`<a class="btn g f" style="display:block;text-align:center;text-decoration:none;margin-bottom:10px" target="_blank" rel="noopener" href="${esc(wa)}">Enviar pedido pelo WhatsApp</a>`:`<div class="notice">Versão de demonstração: o pedido foi salvo neste aparelho, mas ainda não foi enviado a uma farmácia.</div>`)+`<button class="btn o f" onclick="go('home')">Continuar comprando</button>`;
+cart=[];coupon="";save();go("done");if(wa)window.open(wa,"_blank","noopener")}
+/* Bahia + Google Maps */
+const BA="Abaré,Abaíra,Acajutiba,Adustina,Aiquara,Alagoinhas,Alcobaça,Almadina,Amargosa,Amélia Rodrigues,América Dourada,Anagé,Andaraí,Andorinha,Angical,Anguera,Antas,Antônio Cardoso,Antônio Gonçalves,Aporá,Apuarema,Aracatu,Araci,Aramari,Arataca,Aratuípe,Araçás,Aurelino Leal,Baianópolis,Baixa Grande,Banzaê,Barra,Barra da Estiva,Barra do Choça,Barra do Mendes,Barra do Rocha,Barreiras,Barro Alto,Barro Preto,Barrocas,Belmonte,Belo Campo,Biritinga,Boa Nova,Boa Vista do Tupim,Bom Jesus da Lapa,Bom Jesus da Serra,Boninal,Bonito,Boquira,Botuporã,Brejolândia,Brejões,Brotas de Macaúbas,Brumado,Buerarema,Buritirama,Caatiba,Cabaceiras do Paraguaçu,Cachoeira,Caculé,Caetanos,Caetité,Cafarnaum,Cairu,Caldeirão Grande,Camacan,Camamu,Camaçari,Campo Alegre de Lourdes,Campo Formoso,Canarana,Canavieiras,Candeal,Candeias,Candiba,Cansanção,Canudos,Canápolis,Capela do Alto Alegre,Capim Grosso,Caravelas,Caraíbas,Cardeal da Silva,Carinhanha,Casa Nova,Castro Alves,Catolândia,Catu,Caturama,Caém,Central,Chorrochó,Cipó,Coaraci,Cocos,Conceição da Feira,Conceição do Almeida,Conceição do Coité,Conceição do Jacuípe,Conde,Condeúba,Contendas do Sincorá,Coração de Maria,Cordeiros,Coribe,Coronel João Sá,Correntina,Cotegipe,Cravolândia,Cristópolis,Crisópolis,Cruz das Almas,Curaçá,Cândido Sales,Cícero Dantas,Dias d'Ávila,Dom Basílio,Dom Macedo Costa,Dário Meira,Elísio Medrado,Encruzilhada,Entre Rios,Esplanada,Euclides da Cunha,Eunápolis,Feira da Mata,Feira de Santana,Filadélfia,Firmino Alves,Floresta Azul,Formosa do Rio Preto,Fátima,Gandu,Gavião,Gentio do Ouro,Glória,Gongogi,Governador Mangabeira,Guajeru,Guanambi,Guaratinga,Heliópolis,Iaçu,Ibiassucê,Ibicaraí,Ibicoara,Ibicuí,Ibipeba,Ibipitanga,Ibiquera,Ibirapitanga,Ibirapuã,Ibirataia,Ibitiara,Ibititá,Ibotirama,Ichu,Igaporã,Igrapiúna,Iguaí,Ilhéus,Inhambupe,Ipecaetá,Ipiaú,Ipirá,Ipupiara,Irajuba,Iramaia,Iraquara,Irará,Irecê,Itabela,Itaberaba,Itabuna,Itacaré,Itaeté,Itagi,Itagibá,Itagimirim,Itaguaçu da Bahia,Itaju do Colônia,Itajuípe,Itamaraju,Itamari,Itambé,Itanagra,Itanhém,Itaparica,Itapebi,Itapetinga,Itapicuru,Itapitanga,Itapé,Itaquara,Itarantim,Itatim,Itiruçu,Itiúba,Itororó,Ituaçu,Ituberá,Iuiu,Jaborandi,Jacaraci,Jacobina,Jaguaquara,Jaguarari,Jaguaripe,Jandaíra,Jequié,Jeremoabo,Jiquiriçá,Jitaúna,João Dourado,Juazeiro,Jucuruçu,Jussara,Jussari,Jussiape,Lafaiete Coutinho,Lagoa Real,Laje,Lajedinho,Lajedo do Tabocal,Lajedão,Lamarão,Lapão,Lauro de Freitas,Lençóis,Licínio de Almeida,Livramento de Nossa Senhora,Luís Eduardo Magalhães,Macajuba,Macarani,Macaúbas,Macururé,Madre de Deus,Maetinga,Maiquinique,Mairi,Malhada,Malhada de Pedras,Manoel Vitorino,Mansidão,Maracás,Maragogipe,Maraú,Marcionílio Souza,Mascote,Mata de São João,Matina,Medeiros Neto,Miguel Calmon,Milagres,Mirangaba,Mirante,Monte Santo,Morpará,Morro do Chapéu,Mortugaba,Mucugê,Mucuri,Mulungu do Morro,Mundo Novo,Muniz Ferreira,Muquém do São Francisco,Muritiba,Mutuípe,Nazaré,Nilo Peçanha,Nordestina,Nova Canaã,Nova Fátima,Nova Ibiá,Nova Itarana,Nova Redenção,Nova Soure,Nova Viçosa,Novo Horizonte,Novo Triunfo,Olindina,Oliveira dos Brejinhos,Ouriçangas,Ourolândia,Palmas de Monte Alto,Palmeiras,Paramirim,Paratinga,Paripiranga,Pau Brasil,Paulo Afonso,Pedro Alexandre,Pedrão,Piatã,Pilão Arcado,Pindaí,Pindobaçu,Pintadas,Piraí do Norte,Piripá,Piritiba,Planaltino,Planalto,Pojuca,Ponto Novo,Porto Seguro,Potiraguá,Poções,Prado,Presidente Dutra,Presidente Jânio Quadros,Presidente Tancredo Neves,Pé de Serra,Queimadas,Quijingue,Quixabeira,Rafael Jambeiro,Remanso,Retirolândia,Riacho de Santana,Riachão das Neves,Riachão do Jacuípe,Ribeira do Amparo,Ribeira do Pombal,Ribeirão do Largo,Rio Real,Rio de Contas,Rio do Antônio,Rio do Pires,Rodelas,Ruy Barbosa,Salinas da Margarida,Salvador,Santa Brígida,Santa Bárbara,Santa Cruz Cabrália,Santa Cruz da Vitória,Santa Inês,Santa Luzia,Santa Maria da Vitória,Santa Rita de Cássia,Santa Terezinha,Santaluz,Santana,Santanópolis,Santo Amaro,Santo Antônio de Jesus,Santo Estêvão,Sapeaçu,Saubara,Saúde,Seabra,Sebastião Laranjeiras,Senhor do Bonfim,Sento Sé,Serra Dourada,Serra Preta,Serra do Ramalho,Serrinha,Serrolândia,Simões Filho,Sobradinho,Souto Soares,Sátiro Dias,São Desidério,São Domingos,São Felipe,São Francisco do Conde,São Félix,São Félix do Coribe,São Gabriel,São Gonçalo dos Campos,São José da Vitória,São José do Jacuípe,São Miguel das Matas,São Sebastião do Passé,Sítio do Mato,Sítio do Quinto,Tabocas do Brejo Velho,Tanhaçu,Tanque Novo,Tanquinho,Taperoá,Tapiramutá,Teixeira de Freitas,Teodoro Sampaio,Teofilândia,Teolândia,Terra Nova,Tremedal,Tucano,Uauá,Ubaitaba,Ubatã,Ubaíra,Uibaí,Umburanas,Una,Urandi,Uruçuca,Utinga,Valente,Valença,Varzedo,Vera Cruz,Vereda,Vitória da Conquista,Várzea Nova,Várzea da Roça,Várzea do Poço,Wagner,Wanderley,Wenceslau Guimarães,Xique-Xique,Água Fria,Érico Cardoso";
+const CITIES=[...new Set(BA.split(","))].sort((a,b)=>a.localeCompare(b,"pt"));
+$("city").innerHTML='<option value="">Toda a Bahia</option>'+CITIES.map(c=>`<option>${esc(c)}</option>`).join("");
+$("ac").innerHTML='<option value="">Cidade da farmácia</option>'+CITIES.map(c=>`<option>${esc(c)}</option>`).join("");
+let SP=[];try{SP=JSON.parse(localStorage.getItem("farma_partners")||"[]")}catch(e){}
+const okL=l=>/^https:\/\/(www\.google\.com\/maps|maps\.google\.com|maps\.app\.goo\.gl|goo\.gl\/maps)/.test(l||"");
+const gmap=f=>okL(f.l)?f.l:"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent([f.n,f.a,f.cid,"Bahia"].filter(Boolean).join(" "));
+function phRender(){const c=$("city").value,L=[...PH.map(f=>({...f,demo:1})),...SP].filter(f=>!c||f.cid===c);
+$("phList").innerHTML=L.length?L.map(f=>`<div class="card"><h3>${esc(f.n)} ${f.demo?'<span class="tag d">Exemplo</span>':'<span class="tag">Parceira</span>'}</h3><div class="muted">${esc(f.cid)} · ${esc(f.a||"")}<br>${esc(f.h||"")}${f.t?"<br>📞 "+esc(f.t):""}</div><a class="btn o sm" style="display:inline-block;margin-top:8px;text-decoration:none" target="_blank" rel="noopener" href="${esc(gmap(f))}">Ver no Google Maps</a></div>`).join(""):'<div class="card muted">Nenhuma farmácia parceira cadastrada nesta cidade ainda. Use a busca acima para ver farmácias no Google Maps.</div>';
+$("adList").innerHTML=SP.map((f,i)=>`<div class="row sp" style="padding:6px 0;border-bottom:1px solid var(--line)"><span>${esc(f.n)} · ${esc(f.cid)}</span><button class="btn sm o" onclick="delP(${i})">Remover</button></div>`).join("")}
+const adm=()=>{$("admin").hidden=!$("admin").hidden};
+const stP=()=>{try{localStorage.setItem("farma_partners",JSON.stringify(SP))}catch(e){}};
+function addPartner(){const g=i=>$(i).value.trim(),n=g("an").slice(0,80),c=g("ac"),l=g("al").slice(0,300);if(!n||!c){toast("Informe o nome e a cidade");return}if(l&&!okL(l)){toast("Use um link do Google Maps");return}
+SP.push({n,cid:c,a:g("ae").slice(0,120),t:g("at").slice(0,30),h:g("ah").slice(0,60),l});stP();["an","ae","at","ah","al"].forEach(i=>$(i).value="");phRender();toast("✓ Farmácia salva")}
+function delP(i){SP.splice(i,1);stP();phRender()}
+function gFind(){const n=$("an").value.trim(),c=$("ac").value;window.open("https://www.google.com/maps/search/"+encodeURIComponent("farmácia "+n+" "+c+" Bahia"),"_blank","noopener")}
+function mapQ(q,ll){const u="https://www.google.com/maps/search/"+encodeURIComponent(q)+(ll?`/@${ll},15z`:"");$("map").hidden=false;$("map").src="https://maps.google.com/maps?q="+encodeURIComponent(q)+(ll?`&ll=${ll}`:"")+"&z=14&output=embed";const g=$("gl");g.href=u;g.hidden=false;g.style.display="block"}
+function mapGo(){const c=$("city").value,b=$("bairro").value.trim().slice(0,80);$("lm").textContent="Mostrando farmácias em: "+[b,c,"Bahia"].filter(Boolean).join(", ");mapQ("farmácias "+[b,c,"Bahia, Brasil"].filter(Boolean).join(", "))}
+function askLoc(){if(!navigator.geolocation){toast("Seu navegador não oferece localização");return}$("lm").textContent="Buscando sua localização…";navigator.geolocation.getCurrentPosition(p=>{const ll=p.coords.latitude.toFixed(5)+","+p.coords.longitude.toFixed(5);$("lm").textContent="Mostrando farmácias perto de você.";mapQ("farmácias",ll)},()=>{$("lm").textContent="Localização não autorizada. Escolha sua cidade acima."},{timeout:8000})}
+/* FARMA+ IA: usa /api/chat (IA real) e, se indisponível, o assistente local */
+const nz=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+const SYN={A:"remedio medicamento comprimido dipirona analgesico",B:"vitamina suplemento imunidade",C:"shampoo sabonete higiene cabelo banho",D:"pele protetor solar filtro hidratante creme skincare",P:"perfume perfumaria colonia desodorante malbec egeo essencial",G:"fralda bebe infantil crianca",L:"dente dental bucal",J:"curativo machucado ferida",K:"termometro aparelho",M:"preservativo camisinha intimo",O:"repelente inseto mosquito pernilongo",Q:"batom lip labial boca maquiagem",S:"esmalte unha gloss"};
+const STOP=new Set("tem uma uns para por que quero preciso comprar mais menor preco barato qual quais voces voce tenho gostaria saber onde como produto produtos".split(" "));
+function find(q){const t=nz(q),cap=(t.match(/(?:ate|menos de|abaixo de|maximo)\s*r?\$?\s*(\d+)/)||[])[1],w=t.split(/[^a-z0-9]+/).filter(x=>x.length>2&&!STOP.has(x));
+let L=PR.filter(p=>best(p)).map(p=>{const s=nz(p.n+" "+p.b+" "+C(p.c)[1]);let k=0;w.forEach(x=>{if(s.includes(x)||(x.length>4&&s.includes(x.slice(0,5))))k+=3;if(x.length>3&&SYN[p.c].includes(x))k+=2});return[p,k]}).filter(a=>a[1]>0).sort((a,b)=>b[1]-a[1]||best(a[0])[1]-best(b[0])[1]).map(a=>a[0]);
+if(cap)L=L.filter(p=>best(p)[1]<=+cap);return L}
+const cardsH=L=>L.map(p=>`<div style="margin-top:6px;padding-top:6px;border-top:1px solid var(--line)"><b style="font-size:13.5px;line-height:1.25;display:block">${esc(p.n)}</b><div class="muted">${esc(F(best(p)[0]).n)} · ${R(best(p)[1])}</div>${can(p)?`<div style="display:flex;gap:6px;margin-top:6px"><button class="add" style="flex:1;padding:6px;font-size:13px" onclick="add(${p.id})">🛒 Adicionar</button><button class="buy" style="flex:1;padding:6px;font-size:13px" onclick="buy(${p.id})">⚡ Comprar</button></div>`:'<div class="muted" style="margin-top:4px">Indisponível para compra online</div>'}</div>`).join("");
+const SAFE="Não consigo orientar dose, uso ou tratamento, porque isso depende de cada pessoa. Leia a bula e fale com um farmacêutico ou médico. Em emergência, ligue 192 (SAMU).";
+let NOME="";
+const cap1=s=>s.charAt(0).toUpperCase()+s.slice(1).toLowerCase();
+const baratos=()=>PR.filter(p=>can(p)&&p.c!=="A").sort((a,b)=>best(a)[1]-best(b)[1]).slice(0,3);
+function pegaNome(q){const t=nz(q).trim().replace(/[.!,]+$/,"");let m=t.match(/(?:meu nome e|me chamo|me chama|pode me chamar de|eu sou|sou (?:o|a))\s+([a-z]{2,20})/);if(m)return m[1];
+const sw=" "+Object.values(SYN).join(" ")+" "+PR.map(p=>nz(p.n+" "+p.b)).join(" ")+" ";
+if(hist.filter(x=>x.role==="user").length<=1&&/^[a-z]{2,20}( [a-z]{2,20})?$/.test(t)&&!/^(oi|ola|sim|nao|obrigad|bom dia|boa tarde|boa noite|tudo bem|tchau|ajuda|cupom|cupon|frete|perfume|batom|preco|barato|produto)/.test(t)&&!t.split(" ").some(w=>sw.includes(" "+w+" ")))return t.split(" ")[0];return ""}
+function localIA(q){const t=nz(q),has=r=>r.test(t);let L=[];
+const nm=pegaNome(q);
+if(nm&&!NOME){NOME=cap1(nm);return["Prazer, "+NOME+"! 😊 Está em dúvida em qual produto escolher? Temos os mais baratos aqui:",baratos()]}
+if(has(/obrigad|valeu|agradec/))return["Por nada"+(NOME?", "+NOME:"")+"! 😊 Se precisar de mais alguma coisa, é só chamar. Quando quiser, é só finalizar no carrinho: o frete é grátis e o pagamento é na entrega.",L];
+if(has(/^(tchau|ate mais|ate logo|flw|fui)/))return["Até mais"+(NOME?", "+NOME:"")+"! 💙 Volte sempre à FARMA+.",L];
+if(has(/^(oi|ola|e ai|bom dia|boa tarde|boa noite|tudo bem)\b/)&&t.length<25)return[NOME?"Olá, "+NOME+"! Tudo bem sim, e com você? 😊 Posso ajudar com produtos, preços, cupons, cashback e farmácias. O que você procura?":"Olá! Tudo bem sim, e com você? 😊 Qual é o seu nome?",L];
+if(has(/dose|posologia|quanto tomar|quantos comprimidos|quantas vezes|posso tomar|pode tomar|gravida|gestante|amament|alergi|sintoma|febre|dor de|diagnost|interacao|misturar|efeito colateral|bula|tratamento|doenca|infec/))return[SAFE+" Se quiser, posso mostrar os produtos do site.",L];
+if(has(/receita|controlad|tarja|antibiotic/))return["Remédios com receita (como antibióticos) e os controlados não são vendidos online aqui. Procure uma farmácia parceira na aba Farmácias.",L];
+if(has(/entrega|frete|prazo|retirar|retirada|pagamento|pagar|pix|cartao|boleto|finalizar/))return["O pagamento é feito na entrega e o frete é grátis em todos os produtos. Adicione ao carrinho, toque em Finalizar compra e informe seus dados e o endereço na Bahia.",L];
+if(has(/cupom|cupon|desconto|promo/))return["Os cupons são por código e distribuídos pelas farmácias parceiras: "+Object.keys(COUPONS).join(", ")+". Veja os detalhes na aba VIP ou digite o código ao finalizar o pedido.<br><button class=\"btn sm\" style=\"margin-top:6px\" onclick=\"go('vip')\">Ver cupons</button>",L];
+if(has(/cashback|vip|pontos|nivel/))return["O FARMA+ VIP dá 3% de cashback em compras concluídas (exemplo). Compras canceladas são estornadas. Veja saldo, nível e cupons na aba VIP.<br><button class=\"btn sm\" style=\"margin-top:6px\" onclick=\"go('vip')\">Abrir VIP</button>",L];
+if(has(/farmacia|perto|localiz|endereco|horario|aberta|bahia|cidade|salvador|mapa/))return["Na aba Farmácias, escolha sua cidade da Bahia (ou use sua localização) e veja as farmácias no Google Maps, além das parceiras.<br><button class=\"btn sm\" style=\"margin-top:6px\" onclick=\"go('phs')\">Ver farmácias</button>",L];
+if(has(/como (comprar|funciona|faco|uso)|carrinho|conta|cadastro/))return["1) Busque o produto ou escolha uma categoria. 2) Compare o preço entre as farmácias. 3) Toque em Comprar agora ou Adicionar ao carrinho. 4) Aplique um cupom e finalize no carrinho.",L];
+if(has(/mais vendid|popular|campea|mais procurad/))return["Os mais vendidos agora:",[...PR].filter(best).sort((a,b)=>b.v-a.v).slice(0,3)];
+if(has(/duvida|nao sei (qual|o que)|qual (escolher|levar|comprar|melhor)|me ajuda a escolher|me indica|indica|recomenda|sugere|sugestao/))return[(NOME?NOME+", e":"E")+"stá em dúvida em qual produto escolher? Temos os mais baratos aqui. Me diga a categoria (pele, cabelo, perfume, bebê…) ou quanto quer gastar que eu filtro para você:",baratos()];
+L=find(q);
+if(has(/barato|menor preco|economi|melhor preco|comparar/)){if(!L.length)L=[...PR].filter(best).sort((a,b)=>best(a)[1]-best(b)[1]);return["Os mais em conta que encontrei:",L.sort((a,b)=>best(a)[1]-best(b)[1]).slice(0,3)]}
+if(L.length)return["Encontrei estas opções:",L.slice(0,4)];
+return["Não encontrei esse item. Tente o nome do produto, a categoria (ex.: repelente, batom, vitamina) ou pergunte sobre cupons, cashback, farmácias e como comprar.",L]}
+function down(){const f=()=>window.scrollTo(0,document.documentElement.scrollHeight);f();requestAnimationFrame(()=>{f();setTimeout(f,120)})}
+function say(h,me){const c=$("chat"),d=document.createElement("div");d.className="bub"+(me?" me":"");d.innerHTML=h;c.appendChild(d);down();return d}
+let hist=[],busy=false,fila=[],iaOff=false;
+function ask(q){q=String(q||"").trim().slice(0,300);if(!q)return;say(esc(q),1);
+if(fila.length>=8){say("Calma, "+(NOME?NOME+", ":"")+"já estou respondendo suas perguntas 😊 Me dá um instante.");return}
+fila.push(q);if(!busy)roda()}
+async function roda(){busy=true;try{while(fila.length){const q=fila.shift();try{await resp(q)}catch(e){}}}finally{busy=false}}
+async function resp(q){hist=[...hist,{role:"user",content:q}].slice(-10);const b=say("Estou pensando…");let sv=null;
+if(!iaOff){try{const c=new AbortController(),tm=setTimeout(()=>c.abort(),20000),r=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:hist,catalog:PR.map(p=>[p.id,p.n,p.b,C(p.c)[1],best(p)?best(p)[1]:null,sale(p)[1]])}),signal:c.signal});clearTimeout(tm);const j=await r.json().catch(()=>({}));if(r.ok&&j.reply)sv=j.reply;else if(j.error==="ia_nao_configurada")iaOff=true}catch(e){}}
+if(sv){hist.push({role:"assistant",content:sv.slice(0,700)});b.innerHTML=esc(sv).replace(/\n/g,"<br>")}else{const ps=q.split(/[?\n]+/).map(s=>s.trim()).filter(s=>s.length>2).slice(0,4);let html="",tx="";
+(ps.length>1?ps:[q]).forEach(x=>{let t,L;try{[t,L]=localIA(x)}catch(e){t="Posso ajudar com produtos, preços, cupons, cashback e farmácias. O que você procura?";L=[]}html+=(html?"<br><br>":"")+t+cardsH(L.slice(0,3));tx+=" "+t});
+b.innerHTML=html;hist.push({role:"assistant",content:tx.replace(/<[^>]*>/g," ").trim().slice(0,500)})}
+down()}
+function askIA(e){e.preventDefault();const v=$("iaq").value;$("iaq").value="";ask(v)}
+$("sug").innerHTML=["Estou em dúvida, qual escolher?","Os mais baratos","Mais vendidos","Protetor solar mais barato","Tem cupom?","Como funciona o cashback?","Farmácias na Bahia","Como comprar?"].map(s=>`<button class="chip" onclick="ask('${s}')">${s}</button>`).join("");
+phRender();
+if(location.hash==="#admin"){go("phs");adm()}
+rHome();rList();save();
+/* ===== Conta (cadastro/login com Gmail + senha) ===== */
+let ME=null,accMode="login";
+const zapUrl=t=>"https://wa.me/"+ZAP_LOJA+(t?"?text="+encodeURIComponent(t):"");
+function zapLoja(){window.open(zapUrl("Olá! Vim pelo site FARMA+ e gostaria de ajuda."),"_blank","noopener")}
+async function api(p,body){try{const r=await fetch("/api/auth/"+p,{method:body?"POST":"GET",headers:body?{"Content-Type":"application/json"}:{},body:body?JSON.stringify(body):undefined,credentials:"same-origin"});const j=await r.json().catch(()=>({}));return Object.assign({ok:r.ok},j)}catch(e){return{ok:false,error:"Sem conexão. Tente de novo."}}}
+function hdrAcc(){const b=$("bAcc");if(b){b.textContent=ME?"✅":"Criar conta grátis";b.classList.toggle("in",!!ME);b.onclick=ME?()=>go("conta"):()=>{accMode="reg";go("conta")};b.setAttribute("aria-label",ME?"Minha conta ("+ME.nome+")":"Criar conta grátis")}}
+function setMe(u){ME=u||null;if(ME&&!CK.nome){CK.nome=ME.nome;ckSave()}hdrAcc()}
+async function loadMe(){const r=await api("me");setMe(r.ok?r.user:null);if($("conta").classList.contains("on"))rConta()}
+const zapCard=()=>`<div class="card" style="margin-top:12px"><h3>💬 Fale com a loja</h3><div class="muted">Dúvidas ou pedido? Chame direto no WhatsApp.</div><a class="btn g f" style="display:block;text-align:center;text-decoration:none;margin-top:10px" target="_blank" rel="noopener" href="${zapUrl("Olá! Vim pelo site FARMA+ e gostaria de ajuda.")}">Chamar no WhatsApp</a></div>`;
+function rConta(){const el=$("conta");
+if(ME){el.innerHTML=`<h2 style="margin-top:2px">👤 Minha conta</h2><div class="card"><b>${esc(ME.nome)}</b><div class="muted">${esc(ME.email)}</div><div class="notice ok" style="margin-top:10px">Você está conectado(a). Seus dados ficam protegidos e a senha nunca é guardada em texto.</div><button class="btn o f" style="margin-top:12px" onclick="doLogout()">Sair da conta</button></div>`+zapCard();return}
+const reg=accMode==="reg";
+const eye='<svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+const pwf=(id,l,ph,ac)=>`<label class="fld">${l}<span class="pw" style="display:block"><input class="in" id="${id}" type="password" autocomplete="${ac}" maxlength="128" placeholder="${ph}"><button type="button" aria-label="Mostrar ou ocultar senha" onclick="const i=$('${id}');i.type=i.type==='password'?'text':'password'">${eye}</button></span></label>`;
+el.innerHTML=`<form class="card" onsubmit="accSubmit(event)" novalidate><div class="reg-t">${reg?"Crie sua conta":"Entrar"}</div><p class="reg-s">${reg?"Leva menos de um minuto.":"Acesse sua conta FARMA+."}</p>`+(reg?`<label class="fld">Nome<input class="in" id="ac_n" autocomplete="name" maxlength="80" placeholder="Seu nome completo"></label>`:"")+`<label class="fld">E-mail<input class="in" id="ac_e" type="email" inputmode="email" autocomplete="email" maxlength="80" placeholder="Seu email" autocapitalize="none"></label>`+pwf("ac_p","Senha",reg?"Digite a senha desejada":"Sua senha",reg?"new-password":"current-password")+(reg?pwf("ac_p2","Confirmar senha","Digite a senha novamente","new-password")+`<label class="reg-ck"><input type="checkbox" id="ac_a"><span>Estou ciente e concordo com os <a href="#" onclick="return false">Termos de Uso</a> e com a <a href="#" onclick="return false">Política de Privacidade</a>.</span></label>`:"")+`<div id="ac_m" class="notice" role="alert" hidden style="margin-top:12px"></div><button class="btn g reg-b" id="ac_b">${reg?"Criar conta grátis":"Entrar"}</button><div class="reg-l">${reg?"Já possui uma conta?":"Ainda não tem conta?"} <a onclick="accMode='${reg?"login":"reg"}';rConta()">${reg?"Entrar":"Criar conta grátis"}</a></div></form>`+zapCard()}
+async function accSubmit(ev){ev.preventDefault();const reg=accMode==="reg",m=$("ac_m"),btn=$("ac_b");
+const d={email:$("ac_e").value.trim(),senha:$("ac_p").value};if(reg){d.nome=$("ac_n").value;d.aceite=$("ac_a").checked;if(d.senha!==$("ac_p2").value){m.textContent="As senhas não conferem.";m.hidden=false;return}if(!d.aceite){m.textContent="Aceite os Termos de Uso e a Política de Privacidade para continuar.";m.hidden=false;return}}
+m.hidden=true;btn.disabled=true;const r=await api(reg?"register":"login",d);btn.disabled=false;
+if(r.ok&&r.user){setMe(r.user);toast(reg?"Conta criada!":"Bem-vindo(a) de volta!");rConta()}else{m.textContent=r.error||"Não foi possível continuar.";m.hidden=false}}
+async function doLogout(){await api("logout",{});setMe(null);["farma_ck","farma_orders"].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});Object.keys(CK).forEach(k=>{if(typeof CK[k]==="string")CK[k]=""});toast("Você saiu da conta");rConta()}
+loadMe();
+</script></body></html>
