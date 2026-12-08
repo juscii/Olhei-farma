@@ -31,3 +31,17 @@ OBSERVACOES
 - NAO use o "arrastar e soltar" do painel: ele nao publica a pasta functions (login e IA nao funcionam).
 - X-Robots-Tag noindex em public/_headers evita o Google indexar. Remova quando quiser aparecer no Google.
 - Sem DB: login retorna "Servidor nao configurado". Sem ANTHROPIC_API_KEY: a IA nao responde.
+
+=== MEUS PEDIDOS (novo) ===
+1) Rode de novo o schema.sql no banco D1 (cria a tabela "orders").
+2) Área do administrador: entre no site com a conta jucelionovais083@gmail.com e toque em "Minha conta" > "Área do administrador". Lá você muda o status dos pedidos (Preparado, A caminho, Entrega concluída) e envia cupons para todos ou para o e-mail de um cliente.
+
+== ÁREA DO LOJISTA (cada farmácia vê só a loja dela) ==
+1. Rode o schema.sql de novo no D1: agora ele cria a tabela `sellers`.
+2. Entre no site com a sua conta (jucelionovais083@gmail.com) > Minha conta >
+   "Área do administrador" > seção "Lojistas": digite o e-mail da conta do
+   lojista e escolha a farmácia dele. Toque em "Salvar lojista".
+3. O lojista cria a conta dele com esse e-mail e entra em "Minha conta" >
+   "Área da <farmácia>". Ele vê e muda o status só dos pedidos da farmácia
+   dele e só cria cupons para a farmácia dele.
+4. Para tirar o acesso, toque em "Remover" na lista de lojistas.
