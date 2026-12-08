@@ -1,0 +1,33 @@
+FARMA+ - PUBLICAR NA CLOUDFLARE PAGES (versao corrigida)
+=========================================================
+O que foi corrigido: o arquivo wrangler.toml foi REMOVIDO. Quando ele existe, a
+Cloudflare bloqueia a aba Settings > Bindings e ignora as variaveis do painel,
+entao o banco (DB) nunca conectava e o login/cadastro dava erro.
+Agora os arquivos ficam direto na raiz (public/, functions/, schema.sql).
+
+PASSO A PASSO (pelo GitHub)
+1. Crie um repositorio no GitHub e envie o CONTEUDO deste ZIP na raiz
+   (as pastas public e functions devem aparecer logo na primeira tela do repositorio).
+2. Cloudflare > Workers & Pages > Create > Pages > Connect to Git > escolha o repositorio.
+3. Configuracao do build:
+   - Framework preset: None
+   - Build command: (vazio)
+   - Build output directory: public
+   - Root directory: (vazio)
+4. Clique em Save and Deploy (o primeiro deploy pode mostrar o site sem login; normal).
+5. Banco: Storage & Databases > D1 > Create database (nome: farma-db).
+   Abra o banco > Console > cole TODO o conteudo de schema.sql > Execute.
+6. No projeto Pages: Settings > Bindings > Add > D1 database
+   - Variable name: DB   (exatamente assim, maiusculo)
+   - Database: farma-db
+7. Settings > Variables and Secrets > Add: ANTHROPIC_API_KEY (tipo Secret) = sua chave.
+8. Deployments > ... do ultimo deploy > Retry deployment (o binding so vale em novo deploy).
+
+PELO COMPUTADOR (alternativa, sem GitHub)
+   npx wrangler pages deploy public --project-name farma-mais
+   (rode dentro desta pasta; depois faca os passos 5 a 8)
+
+OBSERVACOES
+- NAO use o "arrastar e soltar" do painel: ele nao publica a pasta functions (login e IA nao funcionam).
+- X-Robots-Tag noindex em public/_headers evita o Google indexar. Remova quando quiser aparecer no Google.
+- Sem DB: login retorna "Servidor nao configurado". Sem ANTHROPIC_API_KEY: a IA nao responde.

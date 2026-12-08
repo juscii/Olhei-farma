@@ -1,0 +1,21 @@
+FARMA+ — ATIVAÇÃO DA IA INTELIGENTE
+
+O projeto já contém a função de servidor em functions/api/chat.js.
+A IA usa a API da Anthropic (Claude Haiku 5.5), com a chave protegida no servidor.
+
+PASSOS PARA ATIVAR:
+1. Acesse https://console.anthropic.com/ e crie/acesse sua conta.
+2. Gere uma API key em API Keys. A API é cobrada separadamente da assinatura/limite do Claude no aplicativo.
+3. No painel Cloudflare, abra Workers & Pages e selecione o projeto FARMA+.
+4. Abra Settings > Variables and Secrets (ou Settings > Environment variables).
+5. Adicione ANTHROPIC_API_KEY como SECRET e cole a chave. Nunca coloque a chave no HTML ou no GitHub.
+6. Opcional: adicione ANTHROPIC_MODEL como variável com o valor claude-haiku-5-5.
+7. Salve e faça um novo deploy do projeto.
+8. Teste a aba IA com perguntas como "Como encontro o menor preço?" e "Quais cupons existem?".
+
+IMPORTANTE:
+- A função de IA real exige uma API key válida e saldo/faturamento ativo na Anthropic.
+- O banco D1 deve continuar vinculado como DB para aplicar o limite por IP (tabela attempts já está no schema.sql).
+- Se o site estiver publicado como Pages estático sem executar a pasta functions, publique como Cloudflare Pages Functions pelo Git conectado.
+- Não compartilhe sua API key no chat, em prints ou no repositório.
+- A IA não deve diagnosticar, indicar remédios, doses ou tratamentos.
