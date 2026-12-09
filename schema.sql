@@ -40,3 +40,19 @@ CREATE TABLE IF NOT EXISTS sellers (
   farm TEXT NOT NULL,
   created_at INTEGER NOT NULL
 );
+CREATE TABLE IF NOT EXISTS logistica (
+  email_key TEXT PRIMARY KEY,
+  created_at INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS products (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  data TEXT NOT NULL,
+  img TEXT,
+  created_at INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS promos (
+  pid INTEGER PRIMARY KEY,
+  pct REAL NOT NULL,
+  label TEXT,
+  created_at INTEGER NOT NULL
+);
