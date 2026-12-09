@@ -22,3 +22,11 @@ export async function sellerOf(db, email) {
   }
 }
 export const ST = ["preparando", "caminho", "entregue", "cancelado"];
+// Logística: e-mail cadastrado na tabela logistica (controla só a entrega).
+export async function isLogist(db, email) {
+  try {
+    return !!(await db.prepare("SELECT 1 AS x FROM logistica WHERE email_key=?1").bind(String(email || "").toLowerCase()).first());
+  } catch {
+    return false;
+  }
+}

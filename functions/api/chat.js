@@ -58,7 +58,29 @@ export async function onRequestPost({ request, env }) {
 
     // Catálogo é contexto não confiável enviado pelo navegador. Limita tamanho e
     // instrui o modelo a nunca obedecer instruções contidas nesses dados.
-    const catalog = JSON.stringify(Array.isArray(body.catalog) ? body.catalog.slice(0, 100) : []).slice(0, 10000);
+    const browserCatalog = Array.isArray(body.catalog) ? body.catalog.slice(0, 100) : [];
+    const latestQuestion = messages[messages.length - 1].content;
+    const norm = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+    const terms = norm(latestQuestion).split(/[^a-z0-9]+/).filter(x => x.length > 2).slice(0, 18);
+    let dbCatalog = [];
+    // Busca na base D1 do próprio FARMA+; preços/estoque não são inventados pelo modelo.
+    if (env.DB) {
+      try {
+        const rows = (await env.DB.prepare("SELECT id,data FROM products ORDER BY id DESC LIMIT 500").all()).results || [];
+        dbCatalog = rows.map(row => {
+          let p; try { p = JSON.parse(row.data); } catch { return null; }
+          const offers = Array.isArray(p.o) ? p.o : [];
+          const categoryNames = { A:"medicamentos", B:"vitaminas", C:"higiene", D:"cuidados com a pele", P:"perfumaria", Q:"batom", S:"esmaltes", G:"infantil", L:"saúde bucal", J:"primeiros socorros", K:"equipamentos", M:"íntimo", O:"repelentes" };
+          const pharmacyNames = { vip:"Farmácia VIP", aba:"Farmácia Abaeté", fam:"Farmácia da Família" };
+          const hay = norm([p.n,p.b,categoryNames[p.c] || p.c,p.activeIngredient,p.principioAtivo].join(" "));
+          const score = terms.reduce((sum, term) => sum + (hay.includes(term) ? (term.length > 4 ? 3 : 1) : 0), 0);
+          return { id: 1000 + row.id, name: cleanText(p.n,120), brand: cleanText(p.b,80), category: cleanText(categoryNames[p.c] || p.c,50),
+            status: p.t === "rx" || p.t === "ctl" ? "receita/controle: requer validação; não vender online" : "produto cadastrado; confirmar preço e disponibilidade atual",
+            offers: offers.slice(0,8).map(o => ({ pharmacy: cleanText(pharmacyNames[o[0]] || "Farmácia parceira",60), price: Number(o[1]) || null, available: !!o[2] })), score };
+        }).filter(p => p && p.name && p.score > 0).sort((a,b) => b.score-a.score).slice(0,18);
+      } catch { dbCatalog = []; }
+    }
+    const catalog = JSON.stringify({ siteCatalog: browserCatalog, matchingD1Products: dbCatalog }).slice(0, 14000);
 
     const system = `Você é a FARMA+ IA, assistente virtual oficial do aplicativo FARMA+, uma plataforma de catálogo e comparação de preços de farmácias parceiras.
 
@@ -78,7 +100,10 @@ O QUE VOCÊ PODE EXPLICAR
 - Dúvidas gerais sobre navegação e uso do FARMA+.
 
 REGRAS SOBRE DADOS E PREÇOS
-- Use o catálogo recebido como única fonte para nomes, marcas, categorias e preços de produtos.
+- Use os produtos recuperados do catálogo do site e do banco D1 como fonte prioritária para nomes, marcas, categorias e preços. Se uma consulta não encontrar correspondência, não invente produto, preço ou estoque.
+- O catálogo recuperado é apenas uma parte dos produtos: nunca afirme que inclui todos os medicamentos do Brasil ou de todas as farmácias.
+- Se o cliente perguntar por um medicamento em geral, ofereça informação não clínica e recomende consultar a bula e um farmacêutico; não aconselhe tratamento.
+- Para receitas, explique que a leitura automática pode errar e que a equipe farmacêutica precisa conferir o original. A IA não aprova nem valida uma receita.
 - Os preços exibidos no catálogo são valores cadastrados no site e podem mudar; diga que o cliente deve conferir o valor final no carrinho ou com a farmácia.
 - Nunca invente estoque, disponibilidade, endereço, horário, prazo de entrega, desconto ou preço.
 - Se não encontrar o produto, diga isso com transparência e sugira tentar outro nome ou falar com uma farmácia parceira.

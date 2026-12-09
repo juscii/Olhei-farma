@@ -1,4 +1,4 @@
-import { json, now, user, isAdmin, sellerOf, ST } from "./_lib.js";
+import { json, now, user, isAdmin, sellerOf, isLogist, ST } from "./_lib.js";
 // Área do administrador e área do lojista.
 // - Administrador (e-mail do dono): vê tudo e dá/remov
 // - Lojista (e-mail cadastrado em "sellers"): só a farmácia dele.
@@ -8,18 +8,24 @@ export async function onRequest({ request, env }) {
   if (!u) return json({ error: "Entre na sua conta." }, 401);
   const admin = isAdmin(env, u);
   const farm = admin ? null : await sellerOf(db, u.email);
-  if (!admin && !farm) return json({ error: "Acesso restrito." }, 403);
+  const log = admin ? false : await isLogist(db, u.email);
+  if (!admin && !farm && !log) return json({ error: "Acesso restrito." }, 403);
   const url = new URL(request.url), m = request.method, what = url.searchParams.get("t");
-  if (m === "GET" && what === "whoami") return json({ role: admin ? "admin" : "lojista", farm });
+  if (m === "GET" && what === "whoami") return json({ role: admin ? "admin" : farm ? "lojista" : "logistica", farm });
   const mine = (o) => !farm || (o.itens || []).some((i) => String(i.fid || "") === farm);
   if (m === "GET") {
     const o = await db.prepare("SELECT o.id,o.data,o.total,o.status,o.created_at,u.email FROM orders o JOIN users u ON u.id=o.user_id ORDER BY o.created_at DESC LIMIT 200").all();
     const c = await db.prepare("SELECT code,data,target FROM coupons ORDER BY created_at DESC").all();
     const out = {
       orders: o.results.map((r) => ({ ...JSON.parse(r.data), id: r.id, tot: r.total, status: r.status, at: r.created_at, email: r.email })).filter(mine),
-      coupons: c.results.map((r) => ({ code: r.code, target: r.target, ...JSON.parse(r.data) })).filter((x) => !farm || x.f === farm),
+      coupons: log ? [] : c.results.map((r) => ({ code: r.code, target: r.target, ...JSON.parse(r.data) })).filter((x) => !farm || x.f === farm),
     };
-    if (admin) out.sellers = (await db.prepare("SELECT email_key AS email,farm FROM sellers ORDER BY email_key").all()).results;
+    if (admin) {
+      out.sellers = (await db.prepare("SELECT email_key AS email,farm FROM sellers ORDER BY email_key").all()).results;
+      out.logistica = (await db.prepare("SELECT email_key AS email FROM logistica ORDER BY email_key").all()).results;
+      out.products = (await db.prepare("SELECT id,data,CASE WHEN img IS NULL THEN 0 ELSE 1 END AS hasimg FROM products ORDER BY id DESC").all()).results.map((r) => ({ ...JSON.parse(r.data), id: r.id, img: !!r.hasimg }));
+      out.promos = (await db.prepare("SELECT pid,pct,label FROM promos ORDER BY created_at DESC").all()).results;
+    }
     return json(out);
   }
   const b = await request.json().catch(() => ({}));
@@ -33,6 +39,15 @@ export async function onRequest({ request, env }) {
     await db.prepare("UPDATE orders SET status=?1,updated_at=?2 WHERE id=?3").bind(b.status, now(), id).run();
     return json({ ok: true });
   }
+  if (m === "POST" && what === "note") {
+    const id = String(b.id), note = String(b.note || "").trim().slice(0, 200);
+    const r = await db.prepare("SELECT data FROM orders WHERE id=?1").bind(id).first();
+    if (!r) return json({ error: "Pedido não encontrado." }, 404);
+    if (farm && !mine(JSON.parse(r.data))) return json({ error: "Pedido de outra farmácia." }, 403);
+    await db.prepare("UPDATE orders SET data=json_set(data,'$.note',?1),updated_at=?2 WHERE id=?3").bind(note, now(), id).run();
+    return json({ ok: true });
+  }
+  if (log) return json({ error: "Acesso restrito." }, 403);
   if (m === "POST" && what === "coupon") {
     const code = String(b.code || "").trim().toUpperCase();
     if (!/^[A-Z0-9]{3,20}$/.test(code)) return json({ error: "Código: 3 a 20 letras/números." }, 400);
@@ -61,6 +76,46 @@ export async function onRequest({ request, env }) {
   }
   if (admin && m === "DELETE" && what === "seller") {
     await db.prepare("DELETE FROM sellers WHERE email_key=?1").bind(String(b.email || "").trim().toLowerCase()).run();
+    return json({ ok: true });
+  }
+  if (admin && m === "POST" && what === "logist") {
+    const email = String(b.email || "").trim().toLowerCase();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return json({ error: "Informe um e-mail válido." }, 400);
+    await db.prepare("INSERT OR REPLACE INTO logistica (email_key,created_at) VALUES (?1,?2)").bind(email, now()).run();
+    return json({ ok: true });
+  }
+  if (admin && m === "DELETE" && what === "logist") {
+    await db.prepare("DELETE FROM logistica WHERE email_key=?1").bind(String(b.email || "").trim().toLowerCase()).run();
+    return json({ ok: true });
+  }
+  if (admin && m === "POST" && what === "product") {
+    const n = String(b.n || "").trim().slice(0, 120), br = String(b.b || "").trim().slice(0, 60), price = +b.price;
+    if (n.length < 3 || !(price > 0)) return json({ error: "Informe nome e preço." }, 400);
+    const t = ["livre", "otc"].includes(b.t) ? b.t : "livre";
+    const o = (Array.isArray(b.o) ? b.o : []).slice(0, 10).map((x) => [String(x[0]).slice(0, 10), Math.round(+x[1] * 100) / 100, x[2] ? 1 : 0, 1]).filter((x) => x[0] && x[1] > 0);
+    if (!o.length) return json({ error: "Escolha ao menos uma farmácia." }, 400);
+    const img = typeof b.img === "string" && /^data:image\/(jpeg|png|webp);base64,/.test(b.img) && b.img.length < 400000 ? b.img : null;
+    const d = JSON.stringify({ n, b: br || "FARMA+", c: String(b.c || "A").slice(0, 1), t, o });
+    if (b.id) {
+      await db.prepare("UPDATE products SET data=?1, img=COALESCE(?2,img) WHERE id=?3").bind(d, img, +b.id).run();
+      return json({ ok: true });
+    }
+    await db.prepare("INSERT INTO products (data,img,created_at) VALUES (?1,?2,?3)").bind(d, img, now()).run();
+    return json({ ok: true });
+  }
+  if (admin && m === "DELETE" && what === "product") {
+    await db.prepare("DELETE FROM products WHERE id=?1").bind(+b.id).run();
+    await db.prepare("DELETE FROM promos WHERE pid=?1").bind(1000 + +b.id).run();
+    return json({ ok: true });
+  }
+  if (admin && m === "POST" && what === "promo") {
+    const pid = +b.pid, pct = Math.max(1, Math.min(90, +b.pct || 0));
+    if (!pid || !pct) return json({ error: "Escolha o produto e o % de desconto." }, 400);
+    await db.prepare("INSERT OR REPLACE INTO promos (pid,pct,label,created_at) VALUES (?1,?2,?3,?4)").bind(pid, pct, String(b.label || "").slice(0, 40), now()).run();
+    return json({ ok: true });
+  }
+  if (admin && m === "DELETE" && what === "promo") {
+    await db.prepare("DELETE FROM promos WHERE pid=?1").bind(+b.pid).run();
     return json({ ok: true });
   }
   return json({ error: "Ação inválida." }, 400);
