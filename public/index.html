@@ -65,7 +65,8 @@ nav button .ui-ico{width:23px;height:23px}
 .sub{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.sub div{background:#ffffff22;border-radius:12px;padding:9px 11px;font-size:12px}.sub b{display:block;font-size:15px}
 .cp{border:2px dashed var(--blue);background:#F3F9FF}
 .bar{height:10px;background:var(--line);border-radius:99px;overflow:hidden;margin:8px 0}.bar i{display:block;height:100%;background:var(--green)}
-#iaForm{position:sticky;bottom:calc(var(--bar,64px) + env(safe-area-inset-bottom,0px) + 6px);background:#fff;padding:8px 0 2px;z-index:5}#iaForm .in{flex:1;min-width:0}.chat{display:flex;flex-direction:column;gap:8px;min-height:200px;overflow:visible}.bub{flex:none;min-width:0;overflow-wrap:anywhere;max-width:90%;padding:10px 12px;border-radius:14px;background:var(--soft);font-size:14px}.bub:not(.me){position:relative;padding-left:50px;min-height:42px}.bub:not(.me)::before{content:"";position:absolute;left:9px;top:9px;width:32px;height:32px;border-radius:50%;background:#fff url("logos/robo-tire-duvidas.png") center/78% no-repeat;border:1px solid var(--line);box-shadow:0 1px 4px #102b4a22}.bub.me{align-self:flex-end;background:var(--blue);color:#fff}
+#iaForm{position:sticky;bottom:calc(var(--bar,64px) + env(safe-area-inset-bottom,0px) + 6px);background:#fff;padding:8px 0 2px;z-index:5}
+.voicebar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 0 12px}.voicebar .btn{font-size:12px;padding:8px 10px}.voicebar .btn[aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--navy)}.voicebar #iaVoiceStatus{flex-basis:100%;font-size:12px;padding-left:2px}#iaForm .in{flex:1;min-width:0}.chat{display:flex;flex-direction:column;gap:8px;min-height:200px;overflow:visible}.bub{flex:none;min-width:0;overflow-wrap:anywhere;max-width:90%;padding:10px 12px;border-radius:14px;background:var(--soft);font-size:14px}.bub:not(.me){position:relative;padding-left:50px;min-height:42px}.bub:not(.me)::before{content:"";position:absolute;left:9px;top:9px;width:32px;height:32px;border-radius:50%;background:#fff url("logos/robo-tire-duvidas.png") center/78% no-repeat;border:1px solid var(--line);box-shadow:0 1px 4px #102b4a22}.bub.me{align-self:flex-end;background:var(--blue);color:#fff}
 .qty button{width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:#fff}
 .notice{background:var(--warnbg);color:var(--warn);border-radius:12px;padding:10px 13px;font-size:13px;margin:10px 0}
 nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom,0px);z-index:20}
@@ -179,6 +180,7 @@ header .ib.cta.in{width:40px;height:40px;padding:0}
 <section class="pg" id="ia"><h2 style="margin-top:2px;display:flex;align-items:center;gap:10px"><img src="logos/robo-tire-duvidas.png" alt="" class="robo-h2">Tire Dúvidas</h2><p class="muted">Tire dúvidas sobre produtos, preços, cupons, cashback, farmácias e como comprar. Não substituo médico ou farmacêutico.</p>
 <div class="card"><div class="chips" id="sug"></div><div class="chat" id="chat" aria-live="polite"><div class="bub">Olá, tudo bem? 😊 Eu sou a FARMA+ IA. Qual é o seu nome?</div></div>
 <form class="row" id="iaForm" style="margin-top:10px" onsubmit="askIA(event)"><input class="in" id="iaq" placeholder="Digite sua dúvida" aria-label="Pergunta" maxlength="300"><button class="btn g">Enviar</button></form>
+<div class="voicebar" aria-label="Conversa por áudio"><button class="btn o sm" id="iaMic" type="button" onclick="iaVoiceStart()">🎤 Falar com a IA</button><button class="btn o sm" id="iaVoiceToggle" type="button" aria-pressed="false" onclick="iaVoiceToggle()">🔊 Respostas em áudio: desligadas</button><button class="btn o sm" id="iaVoiceStop" type="button" onclick="iaVoiceStop()" disabled>⏹ Parar áudio</button><div id="iaVoiceStatus" class="muted" role="status" aria-live="polite">Toque no microfone para conversar por voz.</div></div>
 <div class="rxbox" id="rxBox"><h3>📄 Conferir receita com a FARMA+</h3><p class="rxnote">Envie uma foto nítida. A leitura é feita neste navegador; a foto não é enviada para o site. A identificação automática pode errar e precisa ser revisada pelo atendente.</p>
 <label class="btn o sm" for="rxFile">Escolher foto da receita</label><input id="rxFile" type="file" accept="image/jpeg,image/png,image/webp" hidden onchange="rxChoose(event)">
 <div id="rxStage" hidden><img id="rxPreview" class="rxpreview" alt="Prévia da receita"><div id="rxStatus" class="rxstatus" role="status">Imagem selecionada.</div><textarea id="rxText" class="rxtext" placeholder="O texto reconhecido aparecerá aqui. Revise e corrija antes de continuar."></textarea><div class="rxcontrols"><button class="btn sm" type="button" onclick="rxOcr()">Ler texto da imagem</button><button class="btn o sm" type="button" onclick="rxMatch()">Buscar no catálogo</button><button class="btn g sm" type="button" onclick="rxWhatsApp()">Continuar no WhatsApp</button><button class="btn o sm" type="button" onclick="rxClear()">Limpar</button></div><div id="rxMatches" class="rxstatus"></div></div>
@@ -435,8 +437,15 @@ if(!iaOff){try{const c=new AbortController(),tm=setTimeout(()=>c.abort(),20000),
 if(sv){hist.push({role:"assistant",content:sv.slice(0,700)});b.innerHTML=esc(sv).replace(/\n/g,"<br>")}else{const ps=q.split(/[?\n]+/).map(s=>s.trim()).filter(s=>s.length>2).slice(0,4);let html="",tx="";
 (ps.length>1?ps:[q]).forEach(x=>{let t,L;try{[t,L]=localIA(x)}catch(e){t="Posso ajudar com produtos, preços, cupons, cashback e farmácias. O que você procura?";L=[]}html+=(html?"<br><br>":"")+t+cardsH(L.slice(0,3));tx+=" "+t});
 b.innerHTML=html;hist.push({role:"assistant",content:tx.replace(/<[^>]*>/g," ").trim().slice(0,500)})}
-down()}
+iaSpeak(b.innerText||b.textContent||"");down()}
 function askIA(e){e.preventDefault();const v=$("iaq").value;$("iaq").value="";ask(v)}
+/* Conversa por voz: usa Web Speech API nativa do navegador, sem enviar áudio ao servidor. */
+let iaRecognition=null,iaVoiceOn=false,iaListening=false;
+function iaVoiceStatus(t){const el=$("iaVoiceStatus");if(el)el.textContent=t}
+function iaVoiceToggle(){iaVoiceOn=!iaVoiceOn;const b=$("iaVoiceToggle");b.setAttribute("aria-pressed",String(iaVoiceOn));b.textContent=iaVoiceOn?"🔊 Respostas em áudio: ligadas":"🔊 Respostas em áudio: desligadas";if(!iaVoiceOn&&window.speechSynthesis)window.speechSynthesis.cancel();iaVoiceStatus(iaVoiceOn?"As respostas da IA serão faladas em voz alta.":"As respostas continuarão aparecendo somente em texto.")}
+function iaSpeak(text){if(!iaVoiceOn||!window.speechSynthesis||!text)return;try{const clean=String(text).replace(/<[^>]*>/g," ").replace(/\s+/g," ").trim().slice(0,1200);if(!clean)return;window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(clean);u.lang="pt-BR";u.rate=1;u.pitch=1;const voices=window.speechSynthesis.getVoices();const v=voices.find(x=>/^pt-BR/i.test(x.lang))||voices.find(x=>/^pt/i.test(x.lang));if(v)u.voice=v;u.onstart=()=>{const b=$("iaVoiceStop");if(b)b.disabled=false;iaVoiceStatus("A FARMA+ IA está falando…")};u.onend=()=>{const b=$("iaVoiceStop");if(b)b.disabled=true;iaVoiceStatus("Resposta em áudio concluída.")};u.onerror=()=>{const b=$("iaVoiceStop");if(b)b.disabled=true;iaVoiceStatus("Não foi possível reproduzir o áudio neste navegador.")};window.speechSynthesis.speak(u)}catch(e){iaVoiceStatus("Áudio indisponível neste navegador.")}}
+function iaVoiceStop(){if(window.speechSynthesis)window.speechSynthesis.cancel();const b=$("iaVoiceStop");if(b)b.disabled=true;iaVoiceStatus("Áudio interrompido.")}
+function iaVoiceStart(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){iaVoiceStatus("Seu navegador não oferece reconhecimento de voz. Use o campo de texto.");toast("Reconhecimento de voz não disponível neste navegador.");return}if(!window.isSecureContext){iaVoiceStatus("A conversa por voz exige HTTPS.");return}iaVoiceOn=true;const tb=$("iaVoiceToggle");tb.setAttribute("aria-pressed","true");tb.textContent="🔊 Respostas em áudio: ligadas";if(iaRecognition&&iaListening){iaRecognition.stop();return}try{iaRecognition=new SR();iaRecognition.lang="pt-BR";iaRecognition.interimResults=false;iaRecognition.maxAlternatives=1;iaRecognition.onstart=()=>{iaListening=true;$("iaMic").textContent="🎙 Ouvindo… toque para parar";iaVoiceStatus("Estou ouvindo. Fale sua pergunta.")};iaRecognition.onresult=e=>{const text=e.results&&e.results[0]&&e.results[0][0]?e.results[0][0].transcript.trim():"";if(text){$("iaq").value=text;iaVoiceStatus("Pergunta reconhecida: "+text);ask(text)}};iaRecognition.onerror=e=>{iaVoiceStatus(e.error==="not-allowed"?"Permita o acesso ao microfone nas configurações do navegador.":"Não consegui ouvir. Confira o microfone e tente novamente.")};iaRecognition.onend=()=>{iaListening=false;$("iaMic").textContent="🎤 Falar com a IA"};iaRecognition.start()}catch(e){iaVoiceStatus("Não foi possível iniciar o microfone. Verifique a permissão do navegador.")}}
 $("sug").innerHTML=["Estou em dúvida, qual escolher?","Os mais baratos","Mais vendidos","Protetor solar mais barato","Tem cupom?","Como funciona o cashback?","Farmácias na Bahia","Como comprar?"].map(s=>`<button class="chip" onclick="ask('${s}')">${s}</button>`).join("");
 phRender();
 if(location.hash==="#admin"){go("phs");adm()}
@@ -587,49 +596,8 @@ let rxFileObj=null,rxObjectUrl=null,rxProducts=[];
 const RX_WHATSAPP='5577981612700';
 function rxStatus(t){const el=document.getElementById('rxStatus');if(el)el.textContent=t}
 function rxChoose(e){const f=e.target.files&&e.target.files[0];if(!f)return;if(!/^image\/(jpeg|png|webp)$/.test(f.type)||f.size>8*1024*1024){toast('Escolha JPG, PNG ou WebP de até 8 MB.');e.target.value='';return}rxFileObj=f;if(rxObjectUrl)URL.revokeObjectURL(rxObjectUrl);rxObjectUrl=URL.createObjectURL(f);$('rxPreview').src=rxObjectUrl;$('rxStage').hidden=false;$('rxText').value='';$('rxMatches').textContent='';rxProducts=[];rxStatus('Foto pronta. Toque em “Ler texto da imagem” para tentar reconhecer a receita.')}
-function rxLoadTesseract(){return new Promise((resolve,reject)=>{
- if(window.Tesseract)return resolve(window.Tesseract);
- let sc=document.querySelector('script[data-rx-tesseract]');
- if(sc&&sc.dataset.rxLoaded==='1'&&window.Tesseract)return resolve(window.Tesseract);
- if(sc&&sc.dataset.rxLoading==='1'){
-  const timer=setTimeout(()=>reject(new Error('Tempo esgotado ao carregar o leitor OCR')),30000);
-  sc.addEventListener('load',()=>{clearTimeout(timer);window.Tesseract?resolve(window.Tesseract):reject(new Error('Biblioteca OCR carregou sem inicializar'))},{once:true});
-  sc.addEventListener('error',()=>{clearTimeout(timer);reject(new Error('Não foi possível baixar a biblioteca OCR'))},{once:true});
-  return;
- }
- if(sc)sc.remove();
- sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';sc.async=true;sc.dataset.rxTesseract='1';sc.dataset.rxLoading='1';
- const timer=setTimeout(()=>{sc.remove();reject(new Error('Tempo esgotado ao carregar o leitor OCR'))},30000);
- sc.onload=()=>{clearTimeout(timer);sc.dataset.rxLoading='0';sc.dataset.rxLoaded='1';window.Tesseract?resolve(window.Tesseract):reject(new Error('Biblioteca OCR carregou sem inicializar'))};
- sc.onerror=()=>{clearTimeout(timer);sc.remove();reject(new Error('Não foi possível baixar a biblioteca OCR. Verifique a conexão e tente novamente.'))};
- document.head.appendChild(sc);
-})}
-async function rxOcr(){
- if(!rxFileObj)return toast('Escolha uma foto primeiro.');
- const btn=document.querySelector('#rxStage button[onclick="rxOcr()"]');
- if(btn)btn.disabled=true;
- rxStatus('Carregando leitor OCR. Mantenha esta tela aberta…');
- try{
-  const T=await rxLoadTesseract();
-  rxStatus('Preparando leitura em português…');
-  const res=await T.recognize(rxFileObj,'por',{
-   logger:m=>{
-    if(m.status==='loading tesseract core')rxStatus('Preparando mecanismo de leitura…');
-    else if(m.status==='initializing tesseract')rxStatus('Inicializando leitor OCR…');
-    else if(m.status==='loading language traineddata')rxStatus('Baixando idioma português para leitura…');
-    else if(m.status==='initializing api')rxStatus('Preparando reconhecimento…');
-    else if(m.status==='recognizing text')rxStatus('Lendo texto da receita: '+Math.round((m.progress||0)*100)+'%');
-   }
-  });
-  $('rxText').value=(res.data.text||'').trim();
-  rxStatus($('rxText').value?'Leitura concluída. Confira e corrija o texto, pois OCR pode confundir nomes e números.':'Não consegui reconhecer o texto. Tente uma foto mais nítida, sem reflexo e com boa iluminação.');
-  if($('rxText').value)rxMatch();
- }catch(e){
-  console.error('FARMA+ OCR:',e);
-  const msg=(e&&e.message)||'erro desconhecido';
-  rxStatus('Falha ao carregar ou ler a imagem ('+msg+'). Verifique a internet e tente novamente. Se persistir, use uma foto JPG/PNG nítida.');
- }finally{if(btn)btn.disabled=false}
-}
+function rxLoadTesseract(){return new Promise((resolve,reject)=>{if(window.Tesseract)return resolve(window.Tesseract);let sc=document.querySelector('script[data-rx-tesseract]');if(sc){sc.addEventListener('load',()=>resolve(window.Tesseract),{once:true});sc.addEventListener('error',reject,{once:true});return}sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';sc.async=true;sc.dataset.rxTesseract='1';sc.onload=()=>window.Tesseract?resolve(window.Tesseract):reject(new Error('OCR não carregou'));sc.onerror=()=>reject(new Error('Não foi possível carregar o OCR'));document.head.appendChild(sc)})}
+async function rxOcr(){if(!rxFileObj)return toast('Escolha uma foto primeiro.');rxStatus('Carregando leitor OCR e analisando a imagem neste aparelho…');try{const T=await rxLoadTesseract();const res=await T.recognize(rxFileObj,'por', {logger:m=>{if(m.status==='recognizing text')rxStatus('Lendo texto: '+Math.round((m.progress||0)*100)+'%')}});$('rxText').value=(res.data.text||'').trim();rxStatus($('rxText').value?'Leitura concluída. Confira e corrija o texto, pois OCR pode confundir nomes e números.':'Não consegui reconhecer o texto. Tente uma foto mais nítida e com boa iluminação.');if($('rxText').value)rxMatch()}catch(e){rxStatus('Não foi possível ler a foto neste navegador. Você pode transcrever o nome manualmente.')}}
 function rxMatch(){const text=$('rxText').value.trim();if(!text){toast('Leia a foto ou digite o nome do produto.');return}const words=text.split(/[\n,;:]+/).map(x=>x.trim()).filter(x=>x.length>=4).slice(0,12);let found=[];for(const q of words){const list=find(q);for(const p of list){if(!found.some(x=>x.id===p.id))found.push(p)}}rxProducts=found.slice(0,5);const el=$('rxMatches');if(!rxProducts.length){el.textContent='Não encontrei correspondência segura no catálogo atual. O atendente deverá verificar manualmente.';return}el.innerHTML='<b>Possíveis correspondências no catálogo (não são confirmação de prescrição):</b>'+cardsH(rxProducts);}
 function rxWhatsApp(){if(!rxFileObj)return toast('Escolha uma foto da receita.');const text=$('rxText').value.trim().slice(0,1200);const product=rxProducts.map(p=>p.n).join('; ');const msg='Olá, FARMA+! Gostaria de solicitar conferência humana desta receita.\nTexto reconhecido (precisa ser conferido): '+(text||'Não foi possível reconhecer automaticamente.')+'\nPossíveis itens do catálogo: '+(product||'Não localizados automaticamente')+'\nVou anexar a foto original nesta conversa. Por favor, validem a receita e a disponibilidade antes de qualquer orientação/dispensação.';window.open('https://wa.me/'+RX_WHATSAPP+'?text='+encodeURIComponent(msg),'_blank','noopener');rxStatus('WhatsApp aberto. Anexe a foto original na conversa e aguarde a conferência da equipe.')}
 function rxClear(){rxFileObj=null;rxProducts=[];if(rxObjectUrl)URL.revokeObjectURL(rxObjectUrl);rxObjectUrl=null;$('rxFile').value='';$('rxStage').hidden=true;$('rxPreview').removeAttribute('src');$('rxText').value='';$('rxMatches').textContent='';rxStatus('')}
