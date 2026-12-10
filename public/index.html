@@ -139,6 +139,8 @@ header .ib.cta.in{width:40px;height:40px;padding:0}
 
 /* Receita: processamento local no navegador */
 .rxbox{margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:12px;background:#f8fbff}.rxbox h3{margin-bottom:5px}.rxnote{font-size:12px;color:var(--muted);line-height:1.45}.rxcontrols{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}.rxpreview{max-width:100%;max-height:260px;display:block;margin:10px auto;border-radius:10px;border:1px solid var(--line)}.rxtext{width:100%;min-height:100px;padding:10px;border:1px solid var(--line);border-radius:10px;font:13px/1.4 system-ui;background:white;color:var(--text);resize:vertical}.rxstatus{font-size:13px;margin-top:8px;color:var(--navy)}
+.pdup{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:170px;margin-top:6px;border:2px dashed #9CC3EA;border-radius:14px;background:#F4F9FF;color:var(--blue);cursor:pointer;overflow:hidden;text-align:center;transition:border-color .15s,background .15s}.pdup:hover{border-color:var(--blue);background:#EAF3FF}.pdplus{display:flex;align-items:center;justify-content:center;width:58px;height:58px;border-radius:50%;background:var(--blue);color:#fff;font-size:38px;font-weight:300;line-height:1;box-shadow:0 4px 14px rgba(22,131,213,.35)}.pdtx{font-weight:700;margin-top:6px}.pdup small{color:#64748B}.pdup img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff}.pdup.has{border-style:solid;border-color:var(--green)}
+#wel{position:fixed;inset:0;z-index:9999;background:rgba(15,37,64,.55);display:flex;align-items:center;justify-content:center;padding:20px}.welb{position:relative;background:#fff;color:#0f2540;border-radius:18px;padding:24px 20px 16px;max-width:380px;width:100%;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.25)}.welb h3{margin:6px 0 4px;font-size:20px}.welb p{margin:0 0 16px}.welx{position:absolute;top:8px;right:10px;border:0;background:none;font-size:26px;color:#64748B;cursor:pointer}.welskip{border:0;background:none;color:#64748B;margin-top:12px;font-size:14px;text-decoration:underline;cursor:pointer}
 </style></head><body>
 <div class="strip">🚚 Frete grátis em todos os produtos · 💵 Pague na entrega · 📦 Acompanhe seus pedidos</div>
 <div class="strip" style="background:#F59E0B;color:#3B2300;font-weight:700;padding-top:6px">🧪 Versão BETA · site em fase de lançamento</div>
@@ -273,7 +275,8 @@ function toast(m){const t=$("toast");t.textContent=m;t.style.display="block";cle
 let cart=[],coupon="",S={cat:"",term:""};
 try{cart=JSON.parse(localStorage.getItem("farma_cart")||"[]")}catch(e){}
 const save=()=>{try{localStorage.setItem("farma_cart",JSON.stringify(cart))}catch(e){}$("bd").textContent=cart.reduce((a,i)=>a+i.q,0)};
-function add(pid,fid){const p=P(pid);if(!can(p)||(fid&&!avail(p.o.find(o=>o[0]===fid)||[0,0,0,99]))){toast("Produto indisponível para compra online");return 0}
+function needAcc(){if(ME)return 0;toast("Crie sua conta ou entre para comprar");accMode="reg";go("conta");return 1}
+function add(pid,fid){if(needAcc())return 0;const p=P(pid);if(!can(p)||(fid&&!avail(p.o.find(o=>o[0]===fid)||[0,0,0,99]))){toast("Produto indisponível para compra online");return 0}
 fid=fid||best(p)[0];const i=cart.find(x=>x.p===pid&&x.f===fid);i?i.q++:cart.push({p:pid,f:fid,q:1});save();toast("✓ Adicionado ao carrinho");return 1}
 function buy(pid,fid){if(add(pid,fid))go("cart")}
 function chg(k,d){cart[k].q+=d;if(cart[k].q<1)cart.splice(k,1);save();rCart()}
@@ -328,7 +331,7 @@ try{Object.assign(CK,JSON.parse(localStorage.getItem("farma_ck")||"{}"))}catch(e
 const ckSave=()=>{try{localStorage.setItem("farma_ck",JSON.stringify(CK))}catch(e){}};
 const fmtZap=v=>{const d=v.replace(/\D/g,"").slice(0,11);if(d.length<3)return d?"("+d:"";if(d.length<7)return`(${d.slice(0,2)}) ${d.slice(2)}`;if(d.length<11)return`(${d.slice(0,2)}) ${d.slice(2,6)}-${d.slice(6)}`;return`(${d.slice(0,2)}) ${d.slice(2,7)}-${d.slice(7)}`};
 function ckSet(k,v){if(k==="zap"){v=fmtZap(v);$("ck_zap").value=v}CK[k]=v;const e=$("ck_"+k);if(e)e.classList.remove("bad");ckSave()}
-function goCk(){if(!cart.length){toast("Seu carrinho está vazio");return}go("checkout")}
+function goCk(){if(needAcc())return;if(!cart.length){toast("Seu carrinho está vazio");return}go("checkout")}
 function ckLoc(){if(!navigator.geolocation){toast("Seu navegador não oferece localização");return}$("ckLm").textContent="Buscando sua localização…";navigator.geolocation.getCurrentPosition(p=>{CK.loc="https://www.google.com/maps?q="+p.coords.latitude.toFixed(6)+","+p.coords.longitude.toFixed(6);ckSave();$("ckLm").textContent="✓ Localização anexada ao pedido"},()=>{$("ckLm").textContent="Localização não autorizada. Preencha o endereço abaixo."},{timeout:8000})}
 function ckApply(){const e=$("ck_cp");const v=e.value;if(!v.trim()){toast("Digite o código do cupom");return}applyCoupon(v)}
 function cpHtml(){const r=coupon?cpCalc(coupon):null;
@@ -354,7 +357,7 @@ ${stores}
 <div class="card" id="ckPay"></div>
 <div class="ckbar"><div><div><div class="muted">Total</div><div class="price" id="ckTot" style="font-size:20px"></div><div class="muted" id="ckEco" style="font-size:12px"></div></div><button class="fp" onclick="placeOrder()">FAZER PEDIDO</button></div></div>`;
 ckSum()}
-function placeOrder(){if(!cart.length){toast("Seu carrinho está vazio");return}
+function placeOrder(){if(needAcc())return;if(!cart.length){toast("Seu carrinho está vazio");return}
 const nome=CK.nome.trim().replace(/\s+/g," "),z=CK.zap.replace(/\D/g,""),bad=[];
 if(nome.split(" ").filter(w=>w.length>1).length<2)bad.push(["nome","Digite seu nome completo"]);
 if(z.length<10||z.length>11)bad.push(["zap","Digite um WhatsApp válido com DDD"]);
@@ -482,7 +485,7 @@ const myFarm=()=>ROLE&&ROLE.farm?F(ROLE.farm):null;
 async function loadRole(){ROLE=null;if(!ME)return;try{const r=await fetch("/api/admin?t=whoami",{credentials:"same-origin"});if(r.ok)ROLE=await r.json()}catch(e){}}
 async function loadCps(){MYCP=[];if(!ME)return;try{const j=await (await fetch("/api/coupons",{credentials:"same-origin"})).json();MYCP=j.coupons||[];MYCP.forEach(c=>{const{code,...v}=c;COUPONS[code]=v})}catch(e){}}
 const cpRow=(c,x)=>`<div class="card soft row sp"><div><b>🎟️ ${esc(c.code)}</b> <span class="muted">· ${esc(c.n||"")}</span><div class="muted">${esc(c.t||"")}${x?`<br>Para: ${c.target==="*"?"todos os clientes":esc(c.target)}`:""}</div></div>${x?`<button class="btn o sm" onclick="admDelCp('${esc(c.code)}')">Excluir</button>`:`<button class="btn sm" onclick="applyCoupon('${esc(c.code)}')&&go('cart')">Usar</button>`}</div>`;
-async function admApi(t,m,b){const r=await fetch("/api/admin"+(t?"?t="+t:""),{method:m||"GET",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:b?JSON.stringify(b):undefined});const j=await r.json().catch(()=>({}));if(!r.ok)toast(j.error||"Erro");return r.ok?j:null}
+async function admApi(t,m,b){const r=await fetch("/api/admin"+(t?"?t="+t:""),{method:m||"GET",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:b?JSON.stringify(b):undefined});const j=await r.json().catch(()=>({}));if(!r.ok)toast(j.error||("Erro ao enviar ("+r.status+"). Tente de novo."));return r.ok?j:null}
 let ADM={orders:[],coupons:[]},AF="preparando";
 async function rAdm(){const el=$("adm");if(!isLoj()){el.innerHTML=`<div class="card">Acesso restrito. Peça acesso ao administrador.</div>`;return}
 el.innerHTML=`<h2 style="margin-top:2px">🔐 Administrador</h2><div class="muted">Carregando…</div>`;const j=await admApi();if(j)ADM=j;drawAdm()}
@@ -528,7 +531,9 @@ function codeForm(e){$("ac_m").closest("form").outerHTML=`<form class="card" ons
 async function codeSubmit(ev,e){ev.preventDefault();const m=$("ac_m"),b=$("ac_b");b.disabled=true;const r=await api("verify",{email:e,code:$("ac_c").value});b.disabled=false;if(r.ok&&r.user){setMe(r.user);toast("Conta confirmada!");rConta()}else{m.textContent=r.error||"Não foi possível confirmar.";m.hidden=false}}
 async function codeResend(e){const r=await api("resend",{email:e});toast(r.ok?"Código reenviado!":(r.error||"Tente de novo."))}
 async function doLogout(){await api("logout",{});ROLE=null;setMe(null);["farma_ck","farma_orders"].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});Object.keys(CK).forEach(k=>{if(typeof CK[k]==="string")CK[k]=""});toast("Você saiu da conta");rConta()}
-loadMe();
+loadMe().then(()=>{if(!ME&&!sessionStorage.getItem("fm_wel"))setTimeout(welOpen,900)});
+function welOpen(){if(ME||$("wel"))return;sessionStorage.setItem("fm_wel","1");const d=document.createElement("div");d.id="wel";d.innerHTML=`<div class="welb" role="dialog" aria-modal="true" aria-labelledby="welT"><button class="welx" aria-label="Fechar" onclick="welClose()">×</button><div style="font-size:40px">💚</div><h3 id="welT">Bem-vindo(a) à FARMA+</h3><p class="muted">Veja todos os produtos à vontade. Para comprar, crie sua conta grátis ou entre.</p><button class="btn g f" onclick="welClose();accMode='reg';go('conta')">Criar conta grátis</button><button class="btn o f" style="margin-top:8px" onclick="welClose();accMode='login';go('conta')">Já tenho conta — Entrar</button><button class="welskip" onclick="welClose()">Continuar vendo produtos</button></div>`;d.onclick=e=>{if(e.target===d)welClose()};document.body.appendChild(d)}
+function welClose(){$("wel")?.remove()}
 
 /* ===== Menu lateral + perfis (ADM / Logística) + produtos e promoções ===== */
 const isLog=()=>!!ROLE&&(ROLE.role==="admin"||ROLE.role==="logistica");
@@ -564,19 +569,21 @@ return `<h3 style="margin-top:18px">➕ Novo produto</h3><div class="card" id="p
 <select class="in" id="pd_t" style="width:100%;margin:4px 0"><option value="livre">Venda livre</option><option value="otc">Sem receita (OTC)</option></select>
 <input class="in" id="pd_p" type="number" step="0.01" min="0" placeholder="Preço R$" style="width:100%;margin:4px 0">
 <div class="muted" style="margin-top:6px">Vender em:</div>${PH.map(f=>`<label class="row" style="gap:8px;margin:4px 0"><input type="checkbox" class="pd_f" value="${f.id}" checked style="width:18px;height:18px"> ${esc(f.n)}</label>`).join("")}
-<label class="fld">Foto (opcional)<input id="pd_i" type="file" accept="image/*" class="in"></label>
-<button class="btn g f" style="margin-top:10px" onclick="admPd()">Adicionar produto</button></div>
+<div class="muted" style="margin-top:10px;font-weight:700;color:var(--ink,#0f2540)">Foto do produto</div><label class="pdup" id="pd_box" for="pd_i"><span class="pdplus" aria-hidden="true">+</span><span class="pdtx">Toque para adicionar a foto</span><small>JPG, PNG ou WebP</small><img id="pd_prev" alt="Prévia da foto" hidden></label><input id="pd_i" type="file" accept="image/jpeg,image/png,image/webp,image/*" hidden onchange="pdPick(event)"><button type="button" class="btn o sm" id="pd_rm" hidden style="margin-top:6px" onclick="pdClear()">Remover foto</button>
+<button class="btn g f" id="pd_go" style="margin-top:12px" onclick="admPd()">Adicionar produto</button></div>
 <h3>Produtos adicionados</h3>${prods.length?prods.map(p=>`<div class="card soft row sp"><div><b>${esc(p.n)}</b><div class="muted">${esc(p.b)} · ${R(p.o[0][1])}${p.img?" · 📷":""}</div></div><button class="btn o sm" onclick="admDelPd(${p.id})">Excluir</button></div>`).join(""):`<div class="card muted">Nenhum produto novo ainda.</div>`}
 <h3 style="margin-top:18px">🏷️ Promoção</h3><div class="card"><select class="in" id="pm_p" style="width:100%;margin:4px 0">${PR.map(p=>`<option value="${p.id}">${esc(p.n)}</option>`).join("")}</select>
 <div class="row" style="gap:6px"><input class="in grow" id="pm_d" type="number" min="1" max="90" placeholder="% de desconto"><input class="in grow" id="pm_l" maxlength="30" placeholder="Nome (ex.: Black Friday)"></div>
 <button class="btn g f" style="margin-top:10px" onclick="admPm()">Ativar promoção</button></div>
 ${pr.length?pr.map(x=>`<div class="card soft row sp"><div><b>${esc((P(x.pid)||{n:"Produto "+x.pid}).n)}</b><div class="muted">-${x.pct}% ${esc(x.label||"")}</div></div><button class="btn o sm" onclick="admDelPm(${x.pid})">Encerrar</button></div>`).join(""):`<div class="card muted">Nenhuma promoção ativa.</div>`}
 <h3 style="margin-top:18px">🚚 Equipe de logística</h3><div class="card"><div class="muted">E-mail da conta que poderá controlar as entregas.</div><input class="in" id="lg_e" placeholder="E-mail do entregador/logística" autocapitalize="none" style="width:100%;margin:6px 0"><button class="btn g f" onclick="admLg()">Dar acesso</button>${(ADM.logistica||[]).map(s=>`<div class="card soft row sp" style="margin-top:8px"><b>${esc(s.email)}</b><button class="btn o sm" onclick="admDelLg('${esc(s.email)}')">Remover</button></div>`).join("")}</div>`}
-const fileImg=f=>new Promise(ok=>{if(!f)return ok(null);const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,600/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=im.width*k;c.height=im.height*k;c.getContext("2d").drawImage(im,0,0,c.width,c.height);ok(c.toDataURL("image/jpeg",.8))};im.onerror=()=>ok(null);im.src=r.result};r.onerror=()=>ok(null);r.readAsDataURL(f)});
+const fileImg=f=>new Promise(ok=>{if(!f)return ok(null);const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,600/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=im.width*k;c.height=im.height*k;c.getContext("2d").drawImage(im,0,0,c.width,c.height);let q=.82,d=c.toDataURL("image/jpeg",q);while(d.length>350000&&q>.35){q-=.12;d=c.toDataURL("image/jpeg",q)}ok(d)};im.onerror=()=>ok(null);im.src=r.result};r.onerror=()=>ok(null);r.readAsDataURL(f)});
 async function admPd(){const v=i=>$(i).value.trim(),price=+v("pd_p"),fs=[...document.querySelectorAll(".pd_f:checked")].map(x=>x.value);
 if(v("pd_n").length<3||!(price>0))return toast("Informe nome e preço");if(!fs.length)return toast("Escolha uma farmácia");
-const img=await fileImg($("pd_i").files[0]);
-if(await admApi("product","POST",{n:v("pd_n"),b:v("pd_b"),c:v("pd_c"),t:v("pd_t"),o:fs.map(f=>[f,price,1]),img})){toast("Produto adicionado ✓");await loadCatalog();rAdm()}}
+const b=$("pd_go");b.disabled=true;b.textContent="Enviando…";try{const f=$("pd_i").files[0];const img=await fileImg(f);if(f&&!img){toast("Não consegui ler essa foto. Tente outra.");return}
+if(await admApi("product","POST",{n:v("pd_n"),b:v("pd_b"),c:v("pd_c"),t:v("pd_t"),o:fs.map(f=>[f,price,1]),img})){toast("Produto adicionado ✓");await loadCatalog();rAdm()}}finally{if(document.body.contains(b)){b.disabled=false;b.textContent="Adicionar produto"}}}
+function pdPick(e){const f=e.target.files&&e.target.files[0],im=$("pd_prev");if(!f)return pdClear();if(!/^image\//.test(f.type)||f.size>15*1024*1024){toast("Escolha uma imagem de até 15 MB");return pdClear()}const r=new FileReader();r.onload=()=>{im.src=r.result;im.hidden=false;$("pd_box").classList.add("has");$("pd_rm").hidden=false};r.readAsDataURL(f)}
+function pdClear(){const i=$("pd_i");if(i)i.value="";const im=$("pd_prev");if(im){im.hidden=true;im.removeAttribute("src")}$("pd_box")?.classList.remove("has");const r=$("pd_rm");if(r)r.hidden=true}
 async function admDelPd(id){if(confirm("Excluir este produto?")&&await admApi("product","DELETE",{id})){toast("Produto excluído");await loadCatalog();rAdm()}}
 async function admPm(){const pid=+$("pm_p").value,pct=+$("pm_d").value;if(!(pct>0))return toast("Informe o % de desconto");
 if(await admApi("promo","POST",{pid,pct,label:$("pm_l").value.trim()})){toast("Promoção ativa ✓");await loadCatalog();rAdm()}}
