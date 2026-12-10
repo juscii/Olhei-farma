@@ -1,4 +1,4 @@
-import { json, now, user, isAdmin, sellerOf, isLogist, ST, GUEST_EMAIL } from "./_lib.js";
+import { json, now, user, isAdmin, sellerOf, isLogist, ST } from "./_lib.js";
 // Área do administrador e área do lojista.
 // - Administrador (e-mail do dono): vê tudo e dá/remov
 // - Lojista (e-mail cadastrado em "sellers"): só a farmácia dele.
@@ -17,10 +17,12 @@ export async function onRequest({ request, env }) {
     const o = await db.prepare("SELECT o.id,o.data,o.total,o.status,o.created_at,u.email FROM orders o JOIN users u ON u.id=o.user_id ORDER BY o.created_at DESC LIMIT 200").all();
     const c = await db.prepare("SELECT code,data,target FROM coupons ORDER BY created_at DESC").all();
     const out = {
-      orders: o.results.map((r) => ({ ...JSON.parse(r.data), id: r.id, tot: r.total, status: r.status, at: r.created_at, email: r.email === GUEST_EMAIL ? "" : r.email })).filter(mine),
+      orders: o.results.map((r) => ({ ...JSON.parse(r.data), id: r.id, tot: r.total, status: r.status, at: r.created_at, email: r.email })).filter(mine),
       coupons: log ? [] : c.results.map((r) => ({ code: r.code, target: r.target, ...JSON.parse(r.data) })).filter((x) => !farm || x.f === farm),
     };
     if (admin) {
+      await db.prepare("CREATE TABLE IF NOT EXISTS products (id INTEGER PRIMARY KEY AUTOINCREMENT, data TEXT NOT NULL, img TEXT, created_at INTEGER NOT NULL)").run();
+      await db.prepare("CREATE TABLE IF NOT EXISTS promos (pid INTEGER PRIMARY KEY, pct REAL NOT NULL, label TEXT, created_at INTEGER NOT NULL)").run();
       out.sellers = (await db.prepare("SELECT email_key AS email,farm FROM sellers ORDER BY email_key").all()).results;
       out.logistica = (await db.prepare("SELECT email_key AS email FROM logistica ORDER BY email_key").all()).results;
       out.products = (await db.prepare("SELECT id,data,CASE WHEN img IS NULL THEN 0 ELSE 1 END AS hasimg FROM products ORDER BY id DESC").all()).results.map((r) => ({ ...JSON.parse(r.data), id: r.id, img: !!r.hasimg }));
@@ -29,6 +31,9 @@ export async function onRequest({ request, env }) {
     return json(out);
   }
   const b = await request.json().catch(() => ({}));
+  if (admin && m === "POST" && what === "promo") {
+    await db.prepare("CREATE TABLE IF NOT EXISTS promos (pid INTEGER PRIMARY KEY, pct REAL NOT NULL, label TEXT, created_at INTEGER NOT NULL)").run();
+  }
   if (m === "POST" && what === "status") {
     if (!ST.includes(b.status)) return json({ error: "Status inválido." }, 400);
     const id = String(b.id);
@@ -89,6 +94,8 @@ export async function onRequest({ request, env }) {
     return json({ ok: true });
   }
   if (admin && m === "POST" && what === "product") {
+    try {
+    await db.prepare("CREATE TABLE IF NOT EXISTS products (id INTEGER PRIMARY KEY AUTOINCREMENT, data TEXT NOT NULL, img TEXT, created_at INTEGER NOT NULL)").run();
     const n = String(b.n || "").trim().slice(0, 120), br = String(b.b || "").trim().slice(0, 60), price = +b.price;
     if (n.length < 3 || !(price > 0)) return json({ error: "Informe nome e preço." }, 400);
     const t = ["livre", "otc"].includes(b.t) ? b.t : "livre";
@@ -102,6 +109,9 @@ export async function onRequest({ request, env }) {
     }
     await db.prepare("INSERT INTO products (data,img,created_at) VALUES (?1,?2,?3)").bind(d, img, now()).run();
     return json({ ok: true });
+    } catch (e) {
+      return json({ error: "Não foi possível salvar o produto: " + String((e && e.message) || e).slice(0, 120) }, 500);
+    }
   }
   if (admin && m === "DELETE" && what === "product") {
     await db.prepare("DELETE FROM products WHERE id=?1").bind(+b.id).run();
