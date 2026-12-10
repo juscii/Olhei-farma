@@ -96,12 +96,13 @@ export async function onRequest({ request, env }) {
   if (admin && m === "POST" && what === "product") {
     try {
     await db.prepare("CREATE TABLE IF NOT EXISTS products (id INTEGER PRIMARY KEY AUTOINCREMENT, data TEXT NOT NULL, img TEXT, created_at INTEGER NOT NULL)").run();
-    const n = String(b.n || "").trim().slice(0, 120), br = String(b.b || "").trim().slice(0, 60), price = +b.price;
-    if (n.length < 3 || !(price > 0)) return json({ error: "Informe nome e preço." }, 400);
+    const n = String(b.n || "").trim().slice(0, 120), br = String(b.b || "").trim().slice(0, 60);
+    if (n.length < 3) return json({ error: "Digite o nome do produto (mínimo 3 letras)." }, 400);
     const t = ["livre", "otc"].includes(b.t) ? b.t : "livre";
     const o = (Array.isArray(b.o) ? b.o : []).slice(0, 10).map((x) => [String(x[0]).slice(0, 10), Math.round(+x[1] * 100) / 100, x[2] ? 1 : 0, 1]).filter((x) => x[0] && x[1] > 0);
-    if (!o.length) return json({ error: "Escolha ao menos uma farmácia." }, 400);
+    if (!o.length) return json({ error: "Digite um preço válido e escolha ao menos uma farmácia." }, 400);
     const img = typeof b.img === "string" && /^data:image\/(jpeg|png|webp);base64,/.test(b.img) && b.img.length < 400000 ? b.img : null;
+    if (b.img && !img) return json({ error: "Não consegui usar essa foto. Tente outra imagem (JPG, PNG ou WebP)." }, 400);
     const d = JSON.stringify({ n, b: br || "FARMA+", c: String(b.c || "A").slice(0, 1), t, o });
     if (b.id) {
       await db.prepare("UPDATE products SET data=?1, img=COALESCE(?2,img) WHERE id=?3").bind(d, img, +b.id).run();
