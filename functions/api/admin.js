@@ -1,4 +1,4 @@
-import { json, now, user, isAdmin, sellerOf, isLogist, ST } from "./_lib.js";
+import { json, now, user, isAdmin, sellerOf, isLogist, ST, GUEST_EMAIL } from "./_lib.js";
 // Área do administrador e área do lojista.
 // - Administrador (e-mail do dono): vê tudo e dá/remov
 // - Lojista (e-mail cadastrado em "sellers"): só a farmácia dele.
@@ -17,7 +17,7 @@ export async function onRequest({ request, env }) {
     const o = await db.prepare("SELECT o.id,o.data,o.total,o.status,o.created_at,u.email FROM orders o JOIN users u ON u.id=o.user_id ORDER BY o.created_at DESC LIMIT 200").all();
     const c = await db.prepare("SELECT code,data,target FROM coupons ORDER BY created_at DESC").all();
     const out = {
-      orders: o.results.map((r) => ({ ...JSON.parse(r.data), id: r.id, tot: r.total, status: r.status, at: r.created_at, email: r.email })).filter(mine),
+      orders: o.results.map((r) => ({ ...JSON.parse(r.data), id: r.id, tot: r.total, status: r.status, at: r.created_at, email: r.email === GUEST_EMAIL ? "" : r.email })).filter(mine),
       coupons: log ? [] : c.results.map((r) => ({ code: r.code, target: r.target, ...JSON.parse(r.data) })).filter((x) => !farm || x.f === farm),
     };
     if (admin) {

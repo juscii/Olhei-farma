@@ -1,4 +1,5 @@
 export const COOKIE = "__Host-farma_s";
+export const GUEST_EMAIL = "pedidos-sem-conta@farma.local";
 const enc = new TextEncoder();
 const hex = (b) => [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, "0")).join("");
 export const sha256 = async (s) => hex(await crypto.subtle.digest("SHA-256", enc.encode(s)));
