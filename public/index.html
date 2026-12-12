@@ -152,6 +152,7 @@ header .ib.cta.in{width:40px;height:40px;padding:0}
 <div class="rail" id="catRail"></div>
 <div id="promoBox"></div><h2>🔥 Mais vendidos</h2><div class="rail" id="top"></div>
 <div class="card soft row sp"><div><h3><img src="logos/pin-localizacao.png" alt="" class="pin"> Farmácias perto de você</h3><div class="muted">Busque no Google Maps</div></div><button class="btn sm" onclick="go('phs')">Buscar</button></div>
+<div class="dl" id="dlCard"><div class="dlh"><img class="ic" src="logos/app-192.png" alt=""><div><span class="dlk">APP GRÁTIS</span><h3>Baixe o app FARMA+</h3><p>Compre mais rápido e acompanhe seus pedidos direto da tela inicial.</p></div></div><ul><li>Abre em tela cheia, como um app de verdade</li><li>Acompanhe o pedido: preparando, a caminho e entregue</li><li>Não ocupa espaço no seu celular</li></ul><button type="button" class="go" onclick="farmaInstall()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 11l5 5 5-5M5 21h14"/></svg>Baixar app grátis</button><small>Android e iPhone · instalação direta, sem loja</small></div>
 <h2>Todos os produtos</h2><div id="all"></div>
 </section>
 <section class="pg" id="search"><h2 id="sT" style="margin-top:2px">Produtos</h2><div class="chips" id="chips"></div><div id="list"></div></section>
@@ -542,7 +543,7 @@ const MI={home:'<path d="M3 11l9-8 9 8v10H3z"/>',adm:'<path d="M12 3l8 3v6c0 5-3
 function menuDraw(){const cur=document.querySelector(".pg.on");const id=cur?cur.id:"home";
 const it=(k,pg,l)=>`<button class="it ${id===pg?"on":""}" onclick="menuGo('${pg}')"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true">${MI[k]}</svg>${l}</button>`;
 $("drw").innerHTML=`<div class="dh"><img src="logos/farma-logo-horizontal-branca.svg" alt="FARMA+"><button onclick="menuClose()" aria-label="Fechar menu">×</button></div>`+(ME?`<div class="dm"><b>${esc(ME.nome)}</b>${esc(ME.email)}${ROLE?`<br><span style="color:#4ADE80">${ROLE.role==="admin"?"Administrador":ROLE.role==="lojista"?"Lojista":"Logística"}</span>`:""}</div>`:"")+
-it("home","home","Início")+(isLoj()?it("adm","adm","Perfil ADM"):"")+(isLog()?it("log","log","Perfil Logística"):"")+it("vip","vip","Histórico de Compras")+it("ia","ia","IA FARMA+")+it("conta","conta","Meus Dados")+(ME?`<button class="it out" onclick="menuOut()"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true">${MI.out}</svg>SAIR</button>`:`<button class="it out" style="color:#4ADE80" onclick="accMode='login';menuGo('conta')"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true">${MI.conta}</svg>ENTRAR</button>`)}
+it("home","home","Início")+(isLoj()?it("adm","adm","Perfil ADM"):"")+(isLog()?it("log","log","Perfil Logística"):"")+it("vip","vip","Histórico de Compras")+it("ia","ia","IA FARMA+")+(window.dlItem?window.dlItem():"")+it("conta","conta","Meus Dados")+(ME?`<button class="it out" onclick="menuOut()"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true">${MI.out}</svg>SAIR</button>`:`<button class="it out" style="color:#4ADE80" onclick="accMode='login';menuGo('conta')"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true">${MI.conta}</svg>ENTRAR</button>`)}
 function menuOpen(){menuDraw();$("ov").classList.add("on");$("drw").classList.add("on")}
 function menuClose(){$("ov").classList.remove("on");$("drw").classList.remove("on")}
 function menuGo(pg){menuClose();if((pg==="adm"&&!isLoj())||(pg==="log"&&!isLog())){toast("Acesso restrito");return}go(pg)}
@@ -616,17 +617,44 @@ function rxClear(){rxFileObj=null;rxProducts=[];if(rxObjectUrl)URL.revokeObjectU
 </script><style>html.pb{filter:invert(.89) hue-rotate(180deg);background:#fff}html.pb img,html.pb video,html.pb picture,html.pb [style*="background-image"]{filter:invert(1) hue-rotate(180deg) brightness(1.1)}#pbBtn{position:fixed;left:14px;bottom:90px;z-index:99999;width:48px;height:48px;border-radius:50%;border:1px solid #ddd;background:#fff;font-size:24px;line-height:1;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer}</style>
 <button id="pbBtn" type="button" aria-label="Modo escuro ou claro" title="Modo escuro / claro" onclick="var h=document.documentElement,on=h.classList.toggle('pb');this.textContent=on?'☀️':'🌙';try{localStorage.setItem('farma_pb',on?'1':'')}catch(e){}">🌙</button>
 <script>try{if(localStorage.getItem('farma_pb')){document.documentElement.classList.add('pb');document.getElementById('pbBtn').textContent='☀️'}}catch(e){}</script>
-<style>#inst{display:flex;align-items:center;gap:10px;background:#103D82;color:#fff;padding:10px 12px;padding-top:calc(10px + env(safe-area-inset-top,0px));font-size:13.5px;line-height:1.3}#inst[hidden]{display:none}#inst img{width:38px;height:38px;border-radius:9px;flex:none}#inst span{flex:1;min-width:0}#inst button{border:0;border-radius:99px;padding:8px 14px;font-weight:700;background:#22C55E;color:#04210F}#inst button.x{background:transparent;color:#fff;padding:6px 8px;font-size:18px;font-weight:400}</style>
+<style>
+#inst{display:flex;align-items:center;gap:10px;background:#103D82;color:#fff;padding:10px 12px;padding-top:calc(10px + env(safe-area-inset-top,0px));font-size:13.5px;line-height:1.3}#inst[hidden]{display:none}#inst img{width:38px;height:38px;border-radius:9px;flex:none}#inst span{flex:1;min-width:0}#inst button{border:0;border-radius:99px;padding:8px 14px;font-weight:700;background:#22C55E;color:#04210F}#inst button.x{background:transparent;color:#fff;padding:6px 8px;font-size:18px;font-weight:400}
+.is-app .dl,.is-app #inst{display:none!important}
+.dl{position:relative;overflow:hidden;margin:18px 0;border-radius:20px;padding:18px;color:#fff;background:linear-gradient(135deg,#0A2D66 0%,#103D82 55%,#1683D5 100%);box-shadow:0 10px 28px rgba(16,61,130,.28)}
+.dl:before{content:"";position:absolute;right:-46px;top:-46px;width:170px;height:170px;border-radius:50%;background:radial-gradient(circle,rgba(34,197,94,.45),rgba(34,197,94,0) 70%)}
+.dl .dlh{position:relative;display:flex;gap:14px;align-items:center}
+.dl .ic{width:68px;height:68px;border-radius:17px;flex:none;box-shadow:0 8px 20px rgba(0,0,0,.35)}
+.dl .dlk{display:inline-block;font-size:10.5px;font-weight:800;letter-spacing:.08em;background:#22C55E;color:#04210F;border-radius:99px;padding:3px 9px;margin-bottom:5px}
+.dl h3{margin:0;font-size:19px;line-height:1.15}.dl p{margin:5px 0 0;font-size:13px;opacity:.92}
+.dl ul{position:relative;list-style:none;margin:14px 0 0;padding:0;display:grid;gap:7px;font-size:13px}
+.dl li{display:flex;gap:8px;align-items:flex-start}.dl li:before{content:"✓";flex:none;width:18px;height:18px;border-radius:50%;background:rgba(34,197,94,.9);color:#04210F;font-size:11px;font-weight:900;display:grid;place-items:center;margin-top:1px}
+.dl .go{position:relative;width:100%;margin-top:16px;border:0;border-radius:14px;padding:14px;background:#22C55E;color:#04210F;font-weight:800;font-size:16px;display:flex;align-items:center;justify-content:center;gap:9px;box-shadow:0 6px 16px rgba(0,0,0,.25)}
+.dl .go svg{width:20px;height:20px;stroke:#04210F;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.dl small{position:relative;display:block;text-align:center;margin-top:9px;font-size:12px;opacity:.82}
+#how{position:fixed;inset:0;z-index:100000;background:rgba(8,22,48,.6);display:flex;align-items:flex-end;justify-content:center}
+#how .hc{background:#fff;color:#12263F;width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom,0px));max-height:88vh;overflow:auto}
+#how h3{margin:0 0 4px;font-size:18px}#how .hs{color:#5B6B80;font-size:13px;margin:0 0 12px;max-width:none;width:auto}
+#how .bx{border:1px solid #E3EAF3;border-radius:14px;padding:12px 14px;margin-top:10px;background:#F8FAFD}#how .bx b{display:block;margin-bottom:6px}
+#how ol{margin:0;padding-left:20px;font-size:14px;line-height:1.5}
+#how .ok{width:100%;margin-top:14px;border:0;border-radius:12px;padding:13px;background:#103D82;color:#fff;font-weight:700;font-size:15px}
+#how .warn{margin-top:10px;font-size:12.5px;background:#FEF3C7;color:#7A4A06;border-radius:10px;padding:9px 11px}
+</style>
 <script>(function(){
+var de=document.documentElement,std=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+if(std)de.classList.add("is-app");
 if("serviceWorker"in navigator)addEventListener("load",function(){navigator.serviceWorker.register("/sw.js").catch(function(){})});
-var std=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;if(std)return;
-try{var t=+localStorage.getItem("farma_inst")||0;if(Date.now()-t<12096e5)return}catch(e){}
-var ios=/iphone|ipad|ipod/i.test(navigator.userAgent),ev=null,el=null;
-function show(txt,btn){if(el)return;el=document.createElement("div");el.id="inst";el.innerHTML='<img src="/logos/app-192.png" alt=""><span></span>'+(btn?'<button type="button" class="go">Instalar</button>':'')+'<button type="button" class="x" aria-label="Fechar">✕</button>';el.querySelector("span").textContent=txt;document.body.insertBefore(el,document.body.firstChild);
+var ua=navigator.userAgent,ios=/iphone|ipad|ipod/i.test(ua),inapp=/FBAN|FBAV|Instagram|WhatsApp|Line\/|MicroMessenger|; wv\)/i.test(ua);
+window.dlItem=function(){return de.classList.contains("is-app")?"":'<button class="it" onclick="menuClose();farmaInstall()"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 11l5 5 5-5M5 21h14"/></svg>Baixar app</button>'};
+function how(){if(document.getElementById("how"))return;var a='<div class="bx"><b>Android (Chrome)</b><ol><li>Toque nos três pontinhos <b style="display:inline">⋮</b>, no canto de cima.</li><li>Toque em <b style="display:inline">Instalar app</b> (ou Adicionar à tela inicial).</li><li>Confirme em <b style="display:inline">Instalar</b>.</li></ol></div>',i='<div class="bx"><b>iPhone (Safari)</b><ol><li>Toque em <b style="display:inline">Compartilhar</b> (o quadrado com a seta).</li><li>Role e toque em <b style="display:inline">Adicionar à Tela de Início</b>.</li><li>Toque em <b style="display:inline">Adicionar</b>.</li></ol></div>';
+var d=document.createElement("div");d.id="how";d.setAttribute("role","dialog");d.setAttribute("aria-modal","true");d.setAttribute("aria-label","Como instalar o app");
+d.innerHTML='<div class="hc"><h3>Instalar o app FARMA+</h3><p class="hs">É grátis e leva menos de 1 minuto. Não precisa de loja de aplicativos.</p>'+(ios?i+a:a+i)+(inapp?'<div class="warn">Você abriu o site dentro de outro aplicativo (Instagram, WhatsApp...). Toque em ⋮ e escolha “Abrir no navegador” (Chrome ou Safari) para instalar.</div>':'')+'<button type="button" class="ok">Entendi</button></div>';
+d.onclick=function(e){if(e.target===d||e.target.className==="ok")d.remove()};document.body.appendChild(d)}
+window.farmaInstall=function(){var e=window.__ip;if(e){window.__ip=null;e.prompt();if(e.userChoice)e.userChoice.catch(function(){});return}how()};
+if(std)return;
+addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.__ip=e;try{var t=+localStorage.getItem("farma_inst")||0;if(Date.now()-t<12096e5)return}catch(x){}banner("Instale o app FARMA+ no seu celular e peça mais rápido.",true)});
+addEventListener("appinstalled",function(){window.__ip=null;de.classList.add("is-app");var b=document.getElementById("inst");if(b)b.remove()});
+var el=null;function banner(txt,btn){if(el)return;el=document.createElement("div");el.id="inst";el.innerHTML='<img src="/logos/app-192.png" alt=""><span></span>'+(btn?'<button type="button" class="go">Instalar</button>':'')+'<button type="button" class="x" aria-label="Fechar">✕</button>';el.querySelector("span").textContent=txt;document.body.insertBefore(el,document.body.firstChild);
 el.querySelector(".x").onclick=function(){try{localStorage.setItem("farma_inst",Date.now())}catch(e){}el.remove();el=null};
-var g=el.querySelector(".go");if(g)g.onclick=function(){if(!ev)return;ev.prompt();ev.userChoice.finally(function(){ev=null;if(el){el.remove();el=null}})}}
-addEventListener("beforeinstallprompt",function(e){e.preventDefault();ev=e;show("Instale o app FARMA+ no seu celular e peça mais rápido.",true)});
-addEventListener("appinstalled",function(){if(el){el.remove();el=null}});
-if(ios&&/safari/i.test(navigator.userAgent)&&!/crios|fxios/i.test(navigator.userAgent))setTimeout(function(){show("Para instalar: toque em Compartilhar e depois em “Adicionar à Tela de Início”.",false)},1500);
+var g=el.querySelector(".go");if(g)g.onclick=function(){el.remove();el=null;farmaInstall()}}
 })()</script>
 </body></html>

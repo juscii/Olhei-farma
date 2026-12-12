@@ -3,7 +3,7 @@
 //   só usa a cópia guardada quando o celular está sem conexão.
 // - Fotos e logos: guardadas para abrir mais rápido.
 // - /api/ (login, pedidos, conta): NUNCA é guardado.
-const V = "farma-app-v1";
+const V = "farma-app-v2";
 self.addEventListener("install", (e) => {
   self.skipWaiting();
   e.waitUntil(caches.open(V).then((c) => c.addAll(["/", "/logos/app-192.png"])).catch(() => {}));
@@ -34,15 +34,13 @@ self.addEventListener("fetch", (e) => {
     return;
   }
   if (/^\/(logos|produtos)\//.test(u.pathname)) {
+    // Mostra a cópia guardada na hora e já atualiza em segundo plano (logos novas chegam na visita seguinte).
     e.respondWith(
-      caches.match(r).then(
-        (hit) =>
-          hit ||
-          fetch(r).then((res) => {
-            if (res.ok) { const c = res.clone(); caches.open(V).then((x) => x.put(r, c)); }
-            return res;
-          })
-      )
+      caches.open(V).then(async (c) => {
+        const hit = await c.match(r);
+        const net = fetch(r).then((res) => { if (res.ok) c.put(r, res.clone()); return res; }).catch(() => hit || Response.error());
+        return hit || net;
+      })
     );
   }
 });
